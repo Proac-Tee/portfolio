@@ -25,6 +25,7 @@ export default config({
     navigation: {
       Site: ['site'],
       Work: ['projects'],
+      Writing: ['posts'],
       Career: ['roles'],
     },
   },
@@ -141,6 +142,30 @@ export default config({
         lessons: fields.array(fields.text({ label: 'Lesson', multiline: true }), {
           label: 'What I’d change',
           itemLabel: (l) => l.value,
+        }),
+      },
+    }),
+
+    posts: collection({
+      label: 'Posts',
+      slugField: 'title',
+      path: 'src/content/posts/*',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'date'],
+      schema: {
+        title: fields.slug({ name: { label: 'Title' } }),
+        date: fields.date({ label: 'Published', defaultValue: { kind: 'today' } }),
+        summary: fields.text({ label: 'Summary', description: 'One or two sentences for lists and search results.', multiline: true }),
+        draft: fields.checkbox({ label: 'Draft', description: 'Drafts show only while you run the site locally.', defaultValue: true }),
+        tags: fields.array(fields.text({ label: 'Tag' }), { label: 'Tags', itemLabel: (t) => t.value }),
+        cover: image('Cover image (optional)', 'posts'),
+        coverAlt: fields.text({ label: 'Cover description (alt text)' }),
+        content: fields.markdoc({
+          label: 'Post',
+          options: {
+            image: { directory: 'public/images/posts', publicPath: '/images/posts/' },
+          },
         }),
       },
     }),

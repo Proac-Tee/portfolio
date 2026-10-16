@@ -3,7 +3,7 @@
   <desc id="d">The web app uploads a PDF to storage. An event router sends a job to a queue. Workers extract text, split it by passage, write questions and answers with a language model, and attach the source. They write to the Q&amp;A store and debit the token ledger. The web app reads answers and citations from the store.</desc>
   <style>
     .main { stroke: var(--color-gold, #E2B04A); stroke-width: 2; }
-    .side { stroke: #2F7A57; stroke-width: 2; }
+    .side { stroke: var(--color-trace, #2F7A57); stroke-width: 2; }
     .box { fill: var(--color-mask, #0B2A1F); stroke: var(--color-silk, #EDEBE0); stroke-width: 1.5; }
     .core { fill: var(--color-mask, #0B2A1F); stroke: var(--color-gold, #E2B04A); stroke-width: 2; }
     .ext { fill: var(--color-mask, #0B2A1F); stroke: var(--color-silk-dim, #9DB5A8); stroke-width: 1.5; stroke-dasharray: 4 4; }

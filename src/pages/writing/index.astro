@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PostList from '../../components/PostList.astro';
+import Contact from '../../components/Contact.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Layout title="Writing" description="Notes on building systems that cost less and fail less." active="writing">
+  <section aria-labelledby="writing-title" class="page flex flex-col gap-8 pb-20 pt-10 md:gap-14 md:pb-32 md:pt-16">
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-12">
+      <h1 id="writing-title" class="display text-[4.5rem] text-silk md:text-[9rem] xl:text-[12rem]" data-hero>Writing</h1>
+      <p class="max-w-[380px] text-lg leading-7 text-silk md:pb-4" data-hero>
+        Notes on building systems that cost less and fail less.
+      </p>
+    </div>
+    {
+      posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <p class="max-w-[560px] bg-raised px-6 py-8 text-lg leading-7 text-silk">
+          The first post is on its way. In the meantime, the <a href="/work" class="link-gold">project write-ups</a> go into the detail.
+        </p>
+      )
+    }
+  </section>
+  <Contact />
+</Layout>

@@ -1,0 +1,75 @@
+---
+import Markdoc from '@markdoc/markdoc';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Contact from '../../components/Contact.astro';
+import { getPosts, formatDate, readingTime, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, newer: posts[i - 1] ?? null, older: posts[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer: Post | null;
+  older: Post | null;
+}
+const { post, newer, older } = Astro.props;
+const { node } = await post.content();
+const html = Markdoc.renderers.html(Markdoc.transform(node));
+const minutes = readingTime(html.replace(/<[^>]+>/g, ' '));
+---
+
+<Layout title={post.title} description={post.summary} active="writing">
+  <article class="page pb-20 pt-6 md:pb-32 md:pt-8">
+    <a href="/writing" class="link inline-flex items-center gap-2 py-2 text-[0.9375rem] text-silk">
+      <Icon name="left" /> All writing
+    </a>
+
+    <header class="flex max-w-[1000px] flex-col gap-6 pb-12 pt-10 md:gap-8 md:pb-16 md:pt-16">
+      <p class="label text-silk-dim">
+        <time datetime={post.date ?? undefined}>{formatDate(post.date)}</time> · {minutes} min read
+        {post.draft && <span class="ml-2 text-gold">Draft</span>}
+      </p>
+      <h1 class="text-balance text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.03em] text-silk md:text-[4.5rem]" data-hero>
+        {post.title}
+      </h1>
+      {post.summary && <p class="max-w-[680px] text-xl leading-8 text-silk md:text-2xl md:leading-9" data-hero>{post.summary}</p>}
+      {
+        post.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-2" aria-label="Tags">
+            {post.tags.map((t) => <li class="rounded bg-raised px-3 py-1.5 text-[0.9375rem] text-silk">{t}</li>)}
+          </ul>
+        )
+      }
+    </header>
+
+    {post.cover && <img src={post.cover} alt={post.coverAlt ?? ''} class="mb-14 w-full max-w-[1100px] bg-raised object-cover md:mb-20" />}
+
+    <div class="prose-board" set:html={html} />
+
+    {
+      (newer || older) && (
+        <nav aria-label="More posts" class="mt-20 grid gap-4 md:mt-28 md:grid-cols-2">
+          {older && (
+            <a href={`/writing/${older.slug}`} class="group flex flex-col gap-2 bg-raised p-6 transition-colors hover:bg-copper md:p-8">
+              <span class="flex items-center gap-2 text-[0.9375rem] text-silk-dim"><Icon name="left" /> Older</span>
+              <span class="text-xl font-semibold leading-7 text-silk group-hover:text-gold">{older.title}</span>
+            </a>
+          )}
+          {newer && (
+            <a href={`/writing/${newer.slug}`} class="group flex flex-col items-end gap-2 bg-raised p-6 text-right transition-colors hover:bg-copper md:col-start-2 md:p-8">
+              <span class="flex items-center gap-2 text-[0.9375rem] text-silk-dim">Newer <Icon name="right" /></span>
+              <span class="text-xl font-semibold leading-7 text-silk group-hover:text-gold">{newer.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+  <Contact />
+</Layout>

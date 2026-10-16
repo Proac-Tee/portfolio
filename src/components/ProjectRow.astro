@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { Project } from '../lib/content';
 
 interface Props {
@@ -8,28 +9,30 @@ const { project } = Astro.props;
 const href = `/work/${project.slug}`;
 ---
 
-<li class="group relative border-b border-copper" data-reveal>
+<li class="group relative -mx-5 px-5 transition-colors duration-300 hover:bg-raised md:-mx-8 md:px-8" data-reveal>
   <a href={href} class="absolute inset-0 z-10" aria-label={`${project.name}: read the write-up`}></a>
-  <div class="flex flex-col gap-2 py-[22px] md:flex-row md:items-center md:gap-0 md:py-8">
-    <div class="flex items-center justify-between md:w-28 md:shrink-0">
-      <div class="flex items-center gap-2.5 md:gap-3">
-        <span class="size-2 bg-gold md:size-2.5" aria-hidden="true"></span>
-        <span class="label text-xs text-silk-dim md:text-sm">
-          {project.designator}<span class="md:hidden"> · {project.year}</span>
-        </span>
+  <div class="flex flex-col gap-2 py-6 md:flex-row md:items-center md:gap-0 md:py-9">
+    <div class="hidden items-center md:flex md:w-28 md:shrink-0">
+      <!-- The component designator (U1, U2…): the board label for this project. -->
+      <div class="flex items-center gap-3">
+        <span class="size-2.5 bg-gold transition-transform duration-300 group-hover:rotate-45" aria-hidden="true"></span>
+        <span class="label font-semibold text-gold">{project.designator}</span>
       </div>
-      <span class="label text-xs text-gold underline underline-offset-4 md:hidden">Read →</span>
     </div>
     <div class="flex flex-1 flex-col gap-1.5 md:pr-16">
-      <h3 class="display text-[2.25rem] leading-[1.05] text-silk transition-colors group-hover:text-gold md:text-[3.25rem] md:leading-none">
-        {project.name}
-      </h3>
-      <p class="text-base leading-6 text-silk-dim md:text-lg md:leading-7">{project.summary}</p>
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="display text-[2.25rem] leading-[1.05] text-silk transition-colors duration-300 group-hover:text-gold md:text-[3.25rem] md:leading-none">
+          {project.name}
+        </h3>
+        <span class="label shrink-0 pt-1 text-right md:hidden"><span class="font-semibold text-gold">{project.designator}</span><br /><span class="text-silk-dim">{project.year}</span></span>
+      </div>
+      <p class="text-base leading-6 text-silk md:text-lg md:leading-7">{project.summary}</p>
     </div>
     <span class="label hidden w-80 shrink-0 text-silk-dim lg:block">{project.stack.join(' · ')}</span>
     <span class="label hidden w-[120px] shrink-0 text-silk-dim md:block">{project.year}</span>
-    <span class="label hidden w-[120px] shrink-0 text-right text-gold underline underline-offset-[5px] md:block">
-      Read →
+    <span class="hidden w-[120px] shrink-0 items-center justify-end gap-2 text-base text-gold md:flex">
+      Read
+      <Icon name="right" class="transition-transform duration-300 group-hover:translate-x-1.5" />
     </span>
   </div>
 </li>

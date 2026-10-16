@@ -1,0 +1,31 @@
+---
+title: How I cut an AWS bill by 80%
+date: 2026-10-16
+summary: >-
+  Draft. Replace with your own words: what the long-running REST jobs were,
+  why they cost so much, and what changed when they became events.
+draft: true
+tags:
+  - AWS
+  - Event-driven
+coverAlt: ''
+---
+This is a **draft** to show how posts look. It is hidden on the live site until you untick *Draft* in Keystatic.
+
+## The problem
+
+Write what was slow and expensive, and who it hurt.
+
+## What I changed
+
+Explain the move from long requests to events and queues. Code blocks work:
+
+```ts
+await eventBridge.putEvents({
+  Entries: [{ Source: 'pdf2qa', DetailType: 'DocumentUploaded', Detail: JSON.stringify({ id }) }],
+});
+```
+
+## What it saved
+
+The numbers, and how you measured them.

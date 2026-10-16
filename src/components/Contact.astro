@@ -3,24 +3,44 @@ import { getSite } from '../lib/content';
 const site = await getSite();
 ---
 
-<section id="contact" aria-labelledby="contact-title" class="border-t border-copper">
-  <div class="page flex flex-col gap-7 pb-14 pt-[72px] md:gap-12 md:pb-24 md:pt-32">
-    <span class="label text-gold">J1 — Contact</span>
-    <h2 id="contact-title" class="display text-balance text-[4.25rem] text-silk md:text-[8rem] xl:text-[11rem]" data-reveal>
+<section id="contact" aria-labelledby="contact-title">
+  <div class="page flex flex-col gap-8 pb-16 pt-20 md:gap-12 md:pb-28 md:pt-36">
+    <h2 id="contact-title" class="display text-balance text-[3rem] text-silk md:text-[6rem] xl:text-[11rem]" data-split>
       {site.contactHeadline}
     </h2>
-    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:pt-4">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <a
         href={`mailto:${site.email}`}
-        class="text-[1.375rem] leading-[1.9rem] text-gold underline decoration-2 underline-offset-[7px] md:text-[2.75rem] md:leading-[3.25rem] md:underline-offset-[10px]"
+        class="email-link self-start text-[1.375rem] leading-[1.9rem] text-gold md:text-[2.75rem] md:leading-[3.25rem]"
+        data-reveal
       >
         {site.email}
       </a>
-      <div class="flex gap-6 md:gap-8 md:pb-2.5">
-        {site.linkedin && <a href={site.linkedin} class="label link text-silk" rel="me">LinkedIn</a>}
-        {site.github && <a href={site.github} class="label link text-silk" rel="me">GitHub</a>}
-        {site.cv && <a href={site.cv} class="label link text-silk">CV (PDF)</a>}
+      <div class="flex gap-7 text-base md:gap-8 md:pb-2">
+        {site.linkedin && <a href={site.linkedin} class="link py-2 text-silk" rel="me">LinkedIn</a>}
+        {site.github && <a href={site.github} class="link py-2 text-silk" rel="me">GitHub</a>}
+        {site.cv && <a href={site.cv} class="link py-2 text-silk">CV (PDF)</a>}
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  /* The email underline is a trace: it draws itself across on hover. */
+  .email-link {
+    position: relative;
+    padding-bottom: 6px;
+  }
+  .email-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform-origin: right;
+    transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .email-link:hover::after {
+    transform: scaleX(0);
+  }
+</style>

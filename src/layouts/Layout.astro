@@ -7,7 +7,7 @@ import { getSite } from '../lib/content';
 interface Props {
   title?: string;
   description?: string;
-  active?: 'work' | 'experience' | 'writing';
+  active?: 'work' | 'writing' | 'about';
 }
 
 const site = await getSite();
@@ -35,11 +35,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class="min-h-dvh overflow-x-clip">
     <a href="#main" class="label sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-gold focus:px-3 focus:py-2 focus:text-mask">Skip to content</a>
-    <Header active={active} site={site} />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer name={fullName} />
+    <!-- ScrollSmoother wraps the page on mouse and trackpad only (see motion.ts). -->
+    <div id="smooth-wrapper">
+      <div id="smooth-content">
+        <Header active={active} site={site} />
+        <main id="main">
+          <slot />
+        </main>
+        <Footer name={fullName} />
+      </div>
+    </div>
     <script>
       import '../scripts/motion';
     </script>

@@ -1,33 +1,32 @@
 ---
 interface Props {
-  active?: 'work' | 'experience' | 'writing';
-  site: { email: string; cv?: string | null };
+  active?: 'work' | 'writing' | 'about';
+  site: { email: string; firstName: string; lastName: string; cv?: string | null };
 }
 const { active, site } = Astro.props;
 
 const nav = [
   { key: 'work', label: 'Work', href: '/work' },
-  { key: 'experience', label: 'Experience', href: '/#experience' },
+  { key: 'writing', label: 'Writing', href: '/writing' },
   { key: 'about', label: 'About', href: '/#about' },
 ];
 ---
 
-<header class="relative z-20 border-b border-copper">
-  <div class="page flex items-center justify-between py-5 md:py-7">
-    <a href="/" class="flex items-center gap-3.5" aria-label="Home">
-      <span class="size-3.5 rounded-full border-2 border-gold" aria-hidden="true"></span>
-      <span class="label font-medium text-silk">BT-01</span>
-      <span class="label hidden text-silk-dim sm:inline">Rev 2026.10</span>
+<header class="relative z-20">
+  <div class="page flex items-center justify-between py-4 md:py-6">
+    <a href="/" class="group flex min-h-11 items-center gap-3" aria-label={`${site.firstName} ${site.lastName}, home`}>
+      <span class="size-3.5 rounded-full border-2 border-gold transition-transform duration-300 group-hover:scale-125" aria-hidden="true"></span>
+      <span class="text-[0.9375rem] font-semibold tracking-[-0.01em] text-silk">{site.firstName} {site.lastName}</span>
     </a>
 
-    <nav aria-label="Main" class="hidden items-center gap-10 md:flex">
+    <nav aria-label="Main" class="hidden items-center gap-8 md:flex">
       {
         nav.map((item) => (
           <a
             href={item.href}
             class:list={[
-              'label transition-colors hover:text-gold',
-              active === item.key ? 'text-gold underline underline-offset-[6px]' : 'text-silk',
+              'nav-link py-2 text-[0.9375rem]',
+              active === item.key ? 'text-gold' : 'text-silk',
             ]}
             aria-current={active === item.key ? 'page' : undefined}
           >
@@ -35,36 +34,26 @@ const nav = [
           </a>
         ))
       }
-      {site.cv && <a href={site.cv} class="label text-silk transition-colors hover:text-gold">CV ↓</a>}
-      <a
-        href={`mailto:${site.email}`}
-        class="label rounded-full bg-gold px-[18px] py-2.5 font-medium text-mask transition-[filter] hover:brightness-110"
-      >
-        Say hello
-      </a>
+      {site.cv && <a href={site.cv} class="nav-link py-2 text-[0.9375rem] text-silk">CV</a>}
+      <a href={`mailto:${site.email}`} class="btn !min-h-10 !py-2 !text-[0.9375rem]">Say hello</a>
     </nav>
 
     <button
       type="button"
-      class="label flex h-11 items-center gap-2.5 px-1 text-silk md:hidden"
+      class="flex h-11 items-center gap-2.5 px-1 text-[0.9375rem] text-silk md:hidden"
       aria-expanded="false"
       aria-controls="mobile-menu"
       data-menu-button
     >
       <span data-menu-label>Menu</span>
       <span class="flex flex-col gap-[5px]" aria-hidden="true">
-        <span class="block h-0.5 w-5 bg-silk"></span>
-        <span class="block h-0.5 w-5 bg-silk"></span>
+        <span class="block h-0.5 w-5 bg-silk transition-transform duration-300" data-bar-1></span>
+        <span class="block h-0.5 w-5 bg-silk transition-transform duration-300" data-bar-2></span>
       </span>
     </button>
   </div>
 
-  <nav
-    id="mobile-menu"
-    aria-label="Main"
-    class="hidden border-t border-copper bg-mask md:hidden"
-    data-menu
-  >
+  <nav id="mobile-menu" aria-label="Main" class="hidden bg-raised md:hidden" data-menu>
     <ul class="page flex flex-col py-4">
       {
         nav.map((item) => (
@@ -75,25 +64,59 @@ const nav = [
           </li>
         ))
       }
-      <li class="flex gap-6 pb-2 pt-5">
-        <a href={`mailto:${site.email}`} class="label link-gold">Say hello</a>
-        {site.cv && <a href={site.cv} class="label link">CV ↓</a>}
+      <li class="flex items-center gap-6 pb-3 pt-5">
+        <a href={`mailto:${site.email}`} class="btn">Say hello</a>
+        {site.cv && <a href={site.cv} class="link py-2 text-silk">CV</a>}
       </li>
     </ul>
   </nav>
 </header>
 
+<style>
+  /* Nav links: a gold trace draws in under the hovered link. */
+  .nav-link {
+    position: relative;
+    transition: color 150ms;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 2px;
+    height: 2px;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: var(--color-gold);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+</style>
+
 <script>
   const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   const label = document.querySelector<HTMLElement>('[data-menu-label]');
-  button?.addEventListener('click', () => {
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open));
+  const bar1 = document.querySelector<HTMLElement>('[data-bar-1]');
+  const bar2 = document.querySelector<HTMLElement>('[data-bar-2]');
+  const setOpen = (open: boolean) => {
+    button?.setAttribute('aria-expanded', String(open));
     menu?.classList.toggle('hidden', !open);
     if (label) label.textContent = open ? 'Close' : 'Menu';
+    if (bar1) bar1.style.transform = open ? 'translateY(3.5px) rotate(45deg)' : '';
+    if (bar2) bar2.style.transform = open ? 'translateY(-3.5px) rotate(-45deg)' : '';
+  };
+  button?.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      button.focus();
+    }
   });
-  menu?.querySelectorAll('a').forEach((a) =>
-    a.addEventListener('click', () => button?.click()),
-  );
 </script>

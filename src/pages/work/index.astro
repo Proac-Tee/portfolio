@@ -9,13 +9,15 @@ const projects = await getProjects();
 
 <Layout title="Work" description="Products, a library and hardware I’ve built, each with a write-up." active="work">
   <section aria-labelledby="work-title" class="page flex flex-col gap-8 pb-20 pt-10 md:gap-14 md:pb-32 md:pt-16">
-    <div class="flex flex-col gap-3.5 md:gap-5">
-      <span class="label text-gold">J2 — All work · {projects.length} components</span>
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-12">
       <h1 id="work-title" class="display text-[4.5rem] text-silk md:text-[9rem] xl:text-[12rem]" data-hero>
         Things I’ve built
       </h1>
+      <p class="max-w-[380px] text-lg leading-7 text-silk md:pb-4" data-hero>
+        {projects.length} projects across products, a library, AI and hardware. Each has a write-up.
+      </p>
     </div>
-    <ul class="border-t-2 border-silk">
+    <ul class="flex flex-col">
       {projects.map((project) => <ProjectRow project={project} />)}
     </ul>
   </section>

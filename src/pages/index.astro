@@ -6,46 +6,49 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ProjectRow from '../components/ProjectRow.astro';
 import Timeline from '../components/Timeline.astro';
 import Contact from '../components/Contact.astro';
-import { getSite, getProjects, getRoles } from '../lib/content';
+import Icon from '../components/Icon.astro';
+import PostList from '../components/PostList.astro';
+import { getSite, getProjects, getRoles, getPosts } from '../lib/content';
 
 const site = await getSite();
 const projects = (await getProjects()).filter((p) => p.featured);
 const roles = await getRoles();
+const posts = (await getPosts()).slice(0, 3);
 ---
 
 <Layout>
-  <div class="relative" data-board>
-    <section aria-labelledby="name" class="page flex flex-col gap-6 pb-[112px] pt-9 md:gap-10 md:pb-[170px] md:pt-[72px]">
-      <div class="flex items-center justify-between">
+  <div class="relative isolate" data-board>
+    <section aria-labelledby="name" data-trace-from class="page relative z-[2] flex flex-col gap-6 pb-[112px] pt-9 md:gap-10 md:pb-[170px] md:pt-[72px]">
+      <div class="order-last flex items-center justify-between md:order-none">
         {
           site.available && (
             <div class="flex items-center gap-3">
-              <span class="led" aria-hidden="true" />
-              <span class="label text-xs text-silk md:text-[0.8125rem]">LED1 — {site.availableText}</span>
+              <span class="led" aria-hidden="true" data-led />
+              <span class="text-[0.9375rem] text-silk">{site.availableText}</span>
             </div>
           )
         }
-        <span class="label hidden text-silk-dim md:block">{site.location}</span>
+        <span class="hidden text-[0.9375rem] text-silk-dim md:block">{site.location}</span>
       </div>
 
       <!-- On wide screens the intro sits beside the surname: the h1 becomes
            `contents` so its two lines join the grid. -->
       <div class="flex flex-col gap-6 xl:grid xl:grid-cols-[auto_520px] xl:justify-between xl:gap-x-16 xl:gap-y-0">
       <h1 id="name" class="display flex flex-col whitespace-nowrap text-[clamp(4.25rem,20.5vw,18.75rem)] leading-[0.84] text-silk xl:contents">
-        <span class="xl:col-span-2" data-hero>{site.firstName}</span>
-        <span class="xl:col-start-1 xl:row-start-2" data-hero>{site.lastName}</span>
+        <span class="xl:col-span-2" data-name-line>{site.firstName}</span>
+        <span class="xl:col-start-1 xl:row-start-2" data-name-line>{site.lastName}</span>
         <span class="sr-only">, software engineer</span>
       </h1>
 
-      <div class="flex flex-col gap-6 md:max-w-[640px] xl:col-start-2 xl:row-start-2 xl:max-w-none xl:gap-7 xl:pt-9" data-trace-from>
+      <div class="flex flex-col gap-6 md:max-w-[640px] xl:col-start-2 xl:row-start-2 xl:max-w-none xl:gap-7 xl:pt-9">
         <p class="text-[1.3125rem] leading-[1.9rem] tracking-[-0.01em] text-silk md:text-[1.625rem] md:leading-9" data-hero>
           {site.lead}
         </p>
         <p class="text-base leading-[1.6rem] text-silk-dim md:text-lg md:leading-7" data-hero>{site.intro}</p>
-        <div class="flex flex-wrap gap-x-[18px] gap-y-3 font-mono text-[0.8125rem] md:gap-7 md:text-sm" data-hero>
-          <a href={`mailto:${site.email}`} class="link-gold">{site.email}</a>
-          {site.linkedin && <a href={site.linkedin} class="link text-silk" rel="me">LinkedIn</a>}
-          {site.github && <a href={site.github} class="link text-silk" rel="me">GitHub</a>}
+        <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-base" data-hero>
+          <a href={`mailto:${site.email}`} class="btn">Email me</a>
+          {site.linkedin && <a href={site.linkedin} class="link py-2 text-silk" rel="me">LinkedIn</a>}
+          {site.github && <a href={site.github} class="link py-2 text-silk" rel="me">GitHub</a>}
         </div>
       </div>
       </div>
@@ -56,50 +59,64 @@ const roles = await getRoles();
   </div>
 
   <section id="work" aria-labelledby="work-title" class="page flex flex-col gap-8 pb-16 pt-[72px] md:gap-14 md:pb-[120px] md:pt-32">
-    <SectionHeading code="J2" label="Selected work" title={site.workHeading} id="work-title">
-      {site.workIntro && <p class="max-w-[340px] text-base leading-6 text-silk-dim md:pb-2 md:text-lg md:leading-7">{site.workIntro}</p>}
+    <SectionHeading title={site.workHeading} id="work-title">
+      {site.workIntro && <p class="max-w-[340px] text-base leading-6 text-silk lg:pb-2 md:text-lg md:leading-7">{site.workIntro}</p>}
     </SectionHeading>
-    <ul class="border-t-2 border-silk">
+    <ul class="flex flex-col">
       {projects.map((project) => <ProjectRow project={project} />)}
     </ul>
+    <a href="/work" class="link self-start py-2 text-lg text-silk">All work and write-ups</a>
   </section>
 
-  <section id="experience" aria-labelledby="experience-title" class="border-y border-copper bg-raised">
+  <section id="experience" aria-labelledby="experience-title" class="bg-raised">
     <div class="page flex flex-col gap-9 py-[72px] md:gap-[72px] md:pb-32 md:pt-[120px]">
-      <SectionHeading code="J3" label="Signal path" title={site.careerHeading} id="experience-title">
-        {site.cv && <a href={site.cv} class="label link text-silk md:pb-3">Full CV (PDF) ↓</a>}
+      <SectionHeading title={site.careerHeading} id="experience-title">
+        {site.cv && <a href={site.cv} class="link inline-flex items-center gap-2 py-2 text-lg text-silk lg:mb-1">Full CV (PDF) <Icon name="down" /></a>}
       </SectionHeading>
       <Timeline roles={roles} />
     </div>
   </section>
 
-  <section id="about" aria-labelledby="about-title" class="page flex flex-col gap-7 py-[72px] md:flex-row md:items-start md:gap-24 md:py-32">
-    <div class="footprint flex aspect-[4/5] w-full shrink-0 items-center justify-center md:w-[440px]" data-reveal>
+  <section id="about" aria-labelledby="about-title" class="page flex flex-col gap-7 py-[72px] md:py-32 lg:flex-row lg:items-start lg:gap-24">
+    <div class="flex aspect-[4/5] w-full max-w-[440px] shrink-0 items-center justify-center bg-raised lg:w-[440px]" data-reveal>
       {
         site.portrait ? (
           <img src={site.portrait} alt={`${site.firstName} ${site.lastName}`} class="h-full w-full object-cover" loading="lazy" />
         ) : (
-          <span class="label text-silk-dim">IMG1 — Portrait</span>
+          <span class="text-[0.9375rem] text-silk-dim">Portrait goes here (Site settings → Portrait)</span>
         )
       }
     </div>
     <div class="flex flex-1 flex-col gap-7 pt-4 md:gap-8 md:pt-2">
-      <span class="label text-gold">J4 — About</span>
-      <h2 id="about-title" class="text-balance text-[1.625rem] leading-[2.125rem] tracking-[-0.015em] text-silk md:text-[2.5rem] md:leading-[3.125rem]" data-reveal>
+      <h2 id="about-title" class="display text-[3.25rem] text-silk md:text-[5rem]" data-split>About</h2>
+      <p class="text-balance text-2xl leading-[2.125rem] tracking-[-0.015em] text-silk md:text-[2rem] md:leading-[2.625rem]" data-reveal>
         {site.aboutHeadline}
-      </h2>
-      <p class="max-w-[600px] text-base leading-[1.625rem] text-silk-dim md:text-lg md:leading-[1.875rem]">{site.aboutBody}</p>
+      </p>
+      <p class="max-w-[600px] text-base leading-[1.625rem] text-silk md:text-lg md:leading-[1.875rem]">{site.aboutBody}</p>
       {
         site.memberships.length > 0 && (
           <ul class="flex flex-wrap gap-2 pt-2 md:gap-3" aria-label="Memberships">
             {site.memberships.map((m) => (
-              <li class="label rounded border border-copper px-3 py-2 text-xs text-silk">{m}</li>
+              <li class="rounded bg-raised px-3.5 py-2 text-[0.9375rem] text-silk">{m}</li>
             ))}
           </ul>
         )
       }
     </div>
   </section>
+
+  {
+    posts.length > 0 && (
+      <section id="writing" aria-labelledby="writing-title" class="bg-raised">
+        <div class="page flex flex-col gap-8 py-[72px] md:gap-14 md:py-32">
+          <SectionHeading title="Writing" id="writing-title">
+            <a href="/writing" class="link self-start py-2 text-lg text-silk lg:mb-1">All posts</a>
+          </SectionHeading>
+          <PostList posts={posts} />
+        </div>
+      </section>
+    )
+  }
 
   <Contact />
 </Layout>

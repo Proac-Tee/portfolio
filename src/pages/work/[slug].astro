@@ -4,6 +4,7 @@ import path from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import TestPoints from '../../components/TestPoints.astro';
 import Contact from '../../components/Contact.astro';
+import Icon from '../../components/Icon.astro';
 import { getProjects, kindLabel, type Project } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -30,13 +31,14 @@ if (p.schematic?.endsWith('.svg')) {
 const sections = [
   (p.problemHeading || p.problemLead) && { id: 'problem', label: 'The problem' },
   p.parts.length > 0 && { id: 'built', label: 'What I built' },
-  p.schematic && { id: 'schematic', label: 'Schematic' },
+  p.schematic && { id: 'schematic', label: 'How it works' },
   p.gallery.length > 0 && { id: 'gallery', label: 'Gallery' },
   p.lessons.length > 0 && { id: 'lessons', label: 'What I’d change' },
 ].filter(Boolean) as { id: string; label: string }[];
-const n = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
 
-const params = [
+const spec = [
+  { k: 'Component', v: `${p.designator} of ${total}` },
+  { k: 'Kind', v: kindLabel[p.kind] },
   { k: 'Role', v: p.role },
   { k: 'Company', v: p.company },
   { k: 'Timeline', v: p.year },
@@ -46,107 +48,107 @@ const params = [
 
 <Layout title={p.name} description={p.summary} active="work">
   <article>
-    <div class="page flex items-center justify-between pt-6 md:pt-8">
-      <a href="/work" class="label link text-silk">← All work</a>
-      <span class="label hidden text-silk-dim sm:block">Datasheet · {p.designator} of {String(total).padStart(2, '0')}</span>
+    <div class="page pt-4 md:pt-6">
+      <a href="/work" class="link inline-flex items-center gap-2 py-2 text-[0.9375rem] text-silk">
+        <Icon name="left" /> All work
+      </a>
     </div>
 
-    <!-- Title block -->
-    <header class="page flex flex-col gap-10 pb-14 pt-10 md:pb-20 md:pt-16 lg:flex-row lg:items-end lg:justify-between lg:gap-20">
-      <div class="flex min-w-0 flex-1 flex-col gap-6 md:gap-7">
-        <div class="flex items-center gap-3">
-          <span class="size-2.5 bg-gold" aria-hidden="true"></span>
-          <span class="label text-gold">{p.designator} — {kindLabel[p.kind]} · {p.year}</span>
-        </div>
+    <!-- Title block: the project's datasheet header. -->
+    <header class="page flex flex-col gap-10 pb-14 pt-8 md:pb-20 md:pt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-20">
+      <div class="flex min-w-0 flex-1 flex-col gap-6 md:gap-8">
         <h1 class="display break-words text-[clamp(4rem,15vw,16.25rem)] text-silk" data-hero>{p.name}</h1>
         <p class="max-w-[720px] text-[1.375rem] leading-8 tracking-[-0.01em] text-silk md:text-3xl md:leading-10" data-hero>
           {p.summary}
         </p>
       </div>
-      {
-        (params.length > 0 || p.links.length > 0) && (
-          <dl class="w-full shrink-0 border-t-2 border-silk lg:w-[420px]" data-hero>
-            {params.map((r) => (
-              <div class="flex border-b border-copper py-3.5">
-                <dt class="label w-[120px] shrink-0 pt-0.5 text-xs text-silk-dim">{r.k}</dt>
-                <dd class="text-base leading-[1.4rem] text-silk">{r.v}</dd>
-              </div>
-            ))}
-            {p.links.length > 0 && (
-              <div class="flex border-b border-copper py-3.5">
-                <dt class="label w-[120px] shrink-0 pt-0.5 text-xs text-silk-dim">Links</dt>
-                <dd class="flex flex-wrap gap-5 font-mono text-[0.8125rem]">
+      <!-- A real data table, so it keeps its rules. -->
+      <table class="spec w-full shrink-0 text-left lg:w-[420px]" data-hero>
+        <caption class="sr-only">Project details</caption>
+        <tbody>
+          {
+            spec.map((r) => (
+              <tr>
+                <th scope="row" class="w-[120px] py-3.5 pr-4 align-top text-[0.9375rem] font-normal text-silk-dim">{r.k}</th>
+                <td class="py-3.5 text-base leading-[1.4rem] text-silk">{r.v}</td>
+              </tr>
+            ))
+          }
+          {
+            p.links.length > 0 && (
+              <tr>
+                <th scope="row" class="py-3.5 pr-4 align-top text-[0.9375rem] font-normal text-silk-dim">Links</th>
+                <td class="flex flex-wrap gap-x-5 gap-y-1 py-2">
                   {p.links.map((l) => (
-                    <a href={l.url} class="link-gold" target="_blank" rel="noopener">{l.label} ↗</a>
+                    <a href={l.url} class="inline-flex items-center gap-1.5 py-1.5 text-base text-gold underline underline-offset-4" target="_blank" rel="noopener">
+                      {l.label} <Icon name="up-right" />
+                    </a>
                   ))}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )
-      }
+                </td>
+              </tr>
+            )
+          }
+        </tbody>
+      </table>
     </header>
 
-    <!-- Hero image -->
     {
       p.heroImage && (
         <div class="page">
-          <div class="footprint overflow-visible">
-            <img src={p.heroImage} alt={p.heroAlt ?? ''} class="block aspect-[1312/680] w-full object-cover" />
-          </div>
+          <img src={p.heroImage} alt={p.heroAlt ?? ''} class="block aspect-[1312/680] w-full bg-raised object-cover" data-reveal />
         </div>
       )
     }
 
     {
       p.results.length > 0 && (
-        <div class:list={['pt-16 md:pt-24', !p.heroImage && 'md:pt-4']}>
+        <div class:list={['pt-14 md:pt-24', !p.heroImage && 'md:pt-0']}>
+          <h2 class="sr-only">Results</h2>
           <TestPoints points={p.results} variant="open" />
         </div>
       )
     }
 
-    <!-- Body -->
     {
       sections.some((s) => s.id === 'problem' || s.id === 'built') && (
         <div class="page flex gap-[120px] pb-20 pt-20 md:pb-[120px] md:pt-32">
-          <nav aria-label="On this page" class="sticky top-8 hidden w-[260px] shrink-0 self-start border-t border-copper lg:block">
-            <span class="label block pb-5 pt-4 text-xs tracking-[0.14em] text-silk-dim">Contents</span>
+          <nav aria-label="On this page" data-toc-rail class="sticky top-8 hidden w-[240px] shrink-0 self-start lg:block">
+            <p class="pb-4 text-[0.9375rem] text-silk-dim">On this page</p>
             <ol>
               {sections.map((s, i) => (
                 <li>
-                  <a href={`#${s.id}`} class="group flex items-center gap-3 py-2.5" data-toc={s.id}>
-                    <span class:list={['size-2 rounded-full', i === 0 ? 'bg-gold' : 'border-2 border-copper']} aria-hidden="true" />
-                    <span class="font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-silk-dim transition-colors group-hover:text-silk">
-                      {n(s.id)} {s.label}
-                    </span>
+                  <a href={`#${s.id}`} class="group flex items-center gap-3 py-2" data-toc={s.id} aria-current={i === 0 ? 'true' : undefined}>
+                    <span class="toc-dot size-2 rounded-full" aria-hidden="true" />
+                    <span class="text-[0.9375rem] text-silk-dim transition-colors group-hover:text-silk group-aria-[current]:text-silk">{s.label}</span>
                   </a>
                 </li>
               ))}
             </ol>
           </nav>
 
-          <div class="flex max-w-[760px] flex-1 flex-col gap-24">
+          <div class="flex max-w-[760px] flex-1 flex-col gap-24 md:gap-32">
             {(p.problemHeading || p.problemLead) && (
               <section id="problem" aria-labelledby="problem-title" class="flex scroll-mt-8 flex-col gap-7">
-                <span class="label text-gold">{n('problem')} — The problem</span>
-                {p.problemHeading && <h2 id="problem-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-reveal>{p.problemHeading}</h2>}
-                {p.problemLead && <p class="text-xl leading-8 text-silk md:text-[1.375rem] md:leading-[2.125rem]">{p.problemLead}</p>}
-                {p.problemBody && <p class="text-base leading-7 text-silk-dim md:text-lg md:leading-[1.875rem]">{p.problemBody}</p>}
+                <h2 id="problem-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-split>
+                  {p.problemHeading || 'The problem'}
+                </h2>
+                {p.problemLead && <p class="text-xl leading-8 text-silk md:text-[1.5rem] md:leading-[2.25rem]" data-reveal>{p.problemLead}</p>}
+                {p.problemBody && <p class="text-base leading-7 text-silk md:text-lg md:leading-[1.875rem]" data-reveal>{p.problemBody}</p>}
               </section>
             )}
 
             {p.parts.length > 0 && (
-              <section id="built" aria-labelledby="built-title" class="flex scroll-mt-8 flex-col gap-7">
-                <span class="label text-gold">{n('built')} — What I built</span>
-                {p.buildHeading && <h2 id="built-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-reveal>{p.buildHeading}</h2>}
-                <ol class="border-t border-copper">
-                  {p.parts.map((part, i) => (
-                    <li class="flex gap-5 border-b border-copper py-7 md:gap-7" data-reveal>
-                      <span class="label w-8 shrink-0 pt-1.5 text-silk-dim md:w-12">R{i + 1}</span>
-                      <div class="flex flex-1 flex-col gap-2">
-                        <h3 class="text-xl font-semibold leading-[1.875rem] text-silk md:text-[1.375rem]">{part.title}</h3>
-                        <p class="text-base leading-7 text-silk-dim md:text-[1.0625rem]">{part.body}</p>
+              <section id="built" aria-labelledby="built-title" class="flex scroll-mt-8 flex-col gap-9">
+                <h2 id="built-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-split>
+                  {p.buildHeading || 'What I built'}
+                </h2>
+                <ol class="flex flex-col gap-10 md:gap-12">
+                  {p.parts.map((part) => (
+                    <li class="flex gap-5 md:gap-6" data-reveal>
+                      <span class="mt-2.5 size-3 shrink-0 rounded-full border-[3px] border-gold" aria-hidden="true" />
+                      <div class="flex flex-col gap-2">
+                        <h3 class="text-xl font-semibold leading-[1.875rem] text-silk md:text-2xl">{part.title}</h3>
+                        <p class="text-base leading-7 text-silk md:text-[1.0625rem]">{part.body}</p>
                       </div>
                     </li>
                   ))}
@@ -158,47 +160,41 @@ const params = [
       )
     }
 
-    <!-- Schematic -->
     {
       p.schematic && (
-        <section id="schematic" aria-labelledby="schematic-title" class="scroll-mt-8 border-y border-copper bg-raised">
+        <section id="schematic" aria-labelledby="schematic-title" class="scroll-mt-8 bg-raised">
           <div class="page flex flex-col gap-10 py-[72px] md:gap-16 md:pb-[120px] md:pt-28">
-            <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <div class="flex flex-col gap-5">
-                <span class="label text-gold">{n('schematic')} — Schematic</span>
-                <h2 id="schematic-title" class="display text-balance text-[3rem] text-silk md:text-[6rem]" data-reveal>
-                  {p.schematicHeading || 'How it works'}
-                </h2>
-              </div>
-              <div class="flex gap-6 md:flex-col md:gap-2.5 md:pb-2" aria-hidden="true">
-                <span class="flex items-center gap-2.5"><span class="h-0.5 w-7 bg-gold" /><span class="label text-xs text-silk-dim">Main signal</span></span>
-                <span class="flex items-center gap-2.5"><span class="h-0.5 w-7 bg-trace" /><span class="label text-xs text-silk-dim">Side path</span></span>
+            <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <h2 id="schematic-title" class="display text-balance text-[3rem] text-silk md:text-[6rem]" data-split>
+                {p.schematicHeading || 'How it works'}
+              </h2>
+              <div class="flex gap-6 lg:flex-col lg:gap-2.5 lg:pb-2" aria-hidden="true">
+                <span class="flex items-center gap-2.5 text-[0.9375rem] text-silk"><span class="h-0.5 w-7 bg-gold" />Main signal</span>
+                <span class="flex items-center gap-2.5 text-[0.9375rem] text-silk"><span class="h-0.5 w-7 bg-trace" />Side path</span>
               </div>
             </div>
-            <div class="-mx-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0" data-schematic>
+            <div class="-mx-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0" data-schematic tabindex="0" aria-label="Architecture diagram, scrolls sideways on small screens">
               {schematicSvg ? (
                 <div class="min-w-[880px] [&_svg]:h-auto [&_svg]:w-full" set:html={schematicSvg} />
               ) : (
                 <img src={p.schematic} alt={`${p.name} architecture`} class="w-full min-w-[880px]" />
               )}
             </div>
-            <p class="label text-xs text-silk-dim md:hidden" aria-hidden="true">Scroll sideways →</p>
-            {p.schematicCaption && <p class="max-w-[640px] text-base leading-[1.625rem] text-silk-dim md:text-[1.0625rem]">{p.schematicCaption}</p>}
+            {p.schematicCaption && <p class="max-w-[640px] text-base leading-[1.625rem] text-silk md:text-[1.0625rem]">{p.schematicCaption}</p>}
           </div>
         </section>
       )
     }
 
-    <!-- Gallery -->
     {
       p.gallery.length > 0 && (
-        <section id="gallery" aria-label="Gallery" class="page flex scroll-mt-8 flex-col gap-10 pt-20 md:pt-[120px]">
-          <span class="label text-gold">{n('gallery')} — Gallery</span>
+        <section id="gallery" aria-labelledby="gallery-title" class="page flex scroll-mt-8 flex-col gap-10 pt-20 md:pt-[120px]">
+          <h2 id="gallery-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-split>Gallery</h2>
           <div class="flex flex-col gap-8 md:flex-row">
-            {p.gallery.map((g, i) => (
+            {p.gallery.map((g) => (
               <figure class:list={['flex flex-col gap-3.5', g.tall ? 'md:w-[420px] md:shrink-0' : 'md:flex-1']} data-reveal>
-                {g.image && <img src={g.image} alt={g.caption} loading="lazy" class="w-full border border-copper bg-raised object-cover" />}
-                <figcaption class="label text-xs normal-case tracking-[0.08em] text-silk-dim">FIG {i + 1} · {g.caption}</figcaption>
+                {g.image && <img src={g.image} alt={g.caption} loading="lazy" class="w-full bg-raised object-cover" />}
+                <figcaption class="text-[0.9375rem] text-silk-dim">{g.caption}</figcaption>
               </figure>
             ))}
           </div>
@@ -206,39 +202,28 @@ const params = [
       )
     }
 
-    <!-- Lessons -->
     {
       p.lessons.length > 0 && (
-        <section id="lessons" aria-labelledby="lessons-title" class="page flex scroll-mt-8 flex-col gap-10 py-20 md:gap-12 md:py-32">
-          <div class="flex flex-col gap-5">
-            <span class="label text-gold">{n('lessons')} — What I’d change</span>
-            <h2 id="lessons-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-reveal>Next time</h2>
-          </div>
-          <ol class="flex flex-col border-t-2 border-silk md:flex-row">
-            {p.lessons.map((lesson, i) => (
-              <li class:list={['flex flex-1 flex-col gap-3.5 border-copper py-7 md:py-0 md:pt-7', i > 0 && 'border-t md:border-l md:border-t-0 md:pl-10', i < p.lessons.length - 1 && 'md:pr-10']} data-reveal>
-                <span class="display text-5xl text-gold">{String(i + 1).padStart(2, '0')}</span>
-                <p class="text-lg leading-7 text-silk">{lesson}</p>
+        <section id="lessons" aria-labelledby="lessons-title" class="page flex scroll-mt-8 flex-col gap-10 py-20 md:gap-14 md:py-32">
+          <h2 id="lessons-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-split>What I’d change</h2>
+          <ul class="flex max-w-[980px] flex-col gap-8 md:gap-10">
+            {p.lessons.map((lesson) => (
+              <li class="text-balance text-2xl leading-[2.125rem] tracking-[-0.015em] text-silk md:text-[2rem] md:leading-[2.625rem]" data-reveal>
+                {lesson}
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
       )
     }
 
-    <!-- Next -->
-    <a
-      href={`/work/${next.slug}`}
-      class="group mt-16 block border-y border-copper bg-raised md:mt-0"
-    >
+    <a href={`/work/${next.slug}`} class="group mt-16 block bg-raised md:mt-0">
       <div class="page flex flex-col gap-6 py-14 md:flex-row md:items-end md:justify-between md:pb-20 md:pt-[72px]">
-        <div class="flex flex-col gap-4">
-          <span class="label text-silk-dim">Next component — {next.designator}</span>
-          <span class="display text-[4rem] text-silk transition-colors group-hover:text-gold md:text-[9rem] xl:text-[11.25rem]">
-            {next.name} →
-          </span>
-        </div>
-        <p class="max-w-[340px] text-base leading-7 text-silk-dim md:pb-4 md:text-lg">{next.summary}</p>
+        <span class="display flex items-center gap-[0.15em] text-[4rem] text-silk transition-colors duration-300 group-hover:text-gold md:text-[9rem] xl:text-[11.25rem]">
+          <span><span class="sr-only">Next project: </span>{next.name}</span>
+          <Icon name="right" class="text-[0.7em] transition-transform duration-500 group-hover:translate-x-4" />
+        </span>
+        <p class="max-w-[340px] text-base leading-7 text-silk md:pb-4 md:text-lg">{next.summary}</p>
       </div>
     </a>
   </article>
@@ -246,17 +231,30 @@ const params = [
   <Contact />
 </Layout>
 
+<style>
+  /* Spec table: a real table, so it may keep its rules. */
+  .spec {
+    border-top: 2px solid var(--color-silk);
+  }
+  .spec tr {
+    border-bottom: 1px solid var(--color-copper);
+  }
+  .toc-dot {
+    border: 2px solid var(--color-trace);
+    transition: background-color 200ms, border-color 200ms;
+  }
+  [aria-current] .toc-dot {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+  }
+</style>
+
 <script>
-  // Contents rail: light the section in view.
+  // "On this page": the section in view lights its pad.
   const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc]');
   if (links.length) {
     const set = (id: string) =>
-      links.forEach((a) => {
-        const dot = a.firstElementChild as HTMLElement;
-        const on = a.dataset.toc === id;
-        dot.className = `size-2 rounded-full ${on ? 'bg-gold' : 'border-2 border-copper'}`;
-        (a.lastElementChild as HTMLElement).style.color = on ? 'var(--color-silk)' : '';
-      });
+      links.forEach((a) => (a.dataset.toc === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && set(e.target.id)),
       { rootMargin: '-40% 0px -55% 0px' },

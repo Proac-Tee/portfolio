@@ -20,7 +20,8 @@ Everything you can see is edited in Keystatic. You never need to touch the code.
 |---|---|
 | **Site settings** | Name, intro, availability light, email and links, CV file, home test points, About, contact headline |
 | **Projects** | One entry per project. Each gets a page at `/work/<slug>`. "Show on home page" puts it in the home list. "Order" sets U1, U2… |
-| **Roles** | The signal path on the home page. Order oldest first. Tick "Current role" for the glowing via. |
+| **Roles** | The career trace on the home page. Order oldest first. Tick "Current role" for the lit via. |
+| **Posts** | The blog at `/writing`. Write in the editor (headings, links, images, code). New posts start as drafts: drafts show only while you run the site locally, so untick *Draft* to publish. The three newest posts appear on the home page. |
 
 Every section of a project page is optional. Leave a section empty and it doesn't appear.
 
@@ -48,6 +49,7 @@ Pages are prerendered. Only `/keystatic` runs on the server, so the site needs a
 
 - `keystatic.config.ts`: the CMS schema
 - `src/lib/content.ts`: reads content for pages
-- `src/styles/global.css`: tokens (`mask`, `raised`, `copper`, `trace`, `silk`, `silk-dim`, `gold`) and utilities (`page`, `display`, `label`, `link`, `led`, `footprint`)
+- `src/styles/global.css`: tokens (`mask`, `raised`, `copper`, `trace`, `silk`, `silk-dim`, `gold`) and utilities (`page`, `display`, `label`, `link`, `link-gold`, `led`, `btn`, `prose-board`)
 - `src/components/BoardTraces.astro`: routes the hero traces to the test-point pads at any screen size
-- `src/scripts/motion.ts`: GSAP motion, off under `prefers-reduced-motion`
+- `src/scripts/motion.ts`: GSAP motion ("the board powers on"), ScrollSmoother on mouse/trackpad only, all of it off under `prefers-reduced-motion`
+- `src/pages/writing/`: blog index and posts (Markdoc, rendered from Keystatic)
