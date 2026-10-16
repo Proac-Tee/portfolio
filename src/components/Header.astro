@@ -1,6 +1,6 @@
 ---
 interface Props {
-  active?: 'work' | 'writing' | 'about';
+  active?: 'work' | 'writing' | 'about' | 'contact';
   site: { email: string; firstName: string; lastName: string; cv?: string | null };
 }
 const { active, site } = Astro.props;
@@ -9,6 +9,7 @@ const nav = [
   { key: 'work', label: 'Work', href: '/work' },
   { key: 'writing', label: 'Writing', href: '/writing' },
   { key: 'about', label: 'About', href: '/#about' },
+  { key: 'contact', label: 'Contact', href: '/contact' },
 ];
 ---
 
@@ -21,7 +22,7 @@ const nav = [
 
     <nav aria-label="Main" class="hidden items-center gap-8 md:flex">
       {
-        nav.map((item) => (
+        nav.filter((item) => item.key !== 'contact').map((item) => (
           <a
             href={item.href}
             class:list={[
@@ -35,7 +36,7 @@ const nav = [
         ))
       }
       {site.cv && <a href={site.cv} class="nav-link py-2 text-[0.9375rem] text-silk">CV</a>}
-      <a href={`mailto:${site.email}`} class="btn !min-h-10 !py-2 !text-[0.9375rem]">Say hello</a>
+      <a href="/contact" class="btn !min-h-10 !py-2 !text-[0.9375rem]" aria-current={active === 'contact' ? 'page' : undefined}>Say hello</a>
     </nav>
 
     <button
@@ -65,7 +66,7 @@ const nav = [
         ))
       }
       <li class="flex items-center gap-6 pb-3 pt-5">
-        <a href={`mailto:${site.email}`} class="btn">Say hello</a>
+        <a href={`mailto:${site.email}`} class="link-gold py-2">{site.email}</a>
         {site.cv && <a href={site.cv} class="link py-2 text-silk">CV</a>}
       </li>
     </ul>

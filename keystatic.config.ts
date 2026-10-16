@@ -67,6 +67,12 @@ export default config({
           itemLabel: (m) => m.value,
         }),
         contactHeadline: fields.text({ label: 'Contact headline' }),
+        contactPageHeading: fields.text({ label: 'Contact page heading', defaultValue: 'Say hello' }),
+        contactPageIntro: fields.text({
+          label: 'Contact page intro',
+          multiline: true,
+          defaultValue: 'Hiring, a project, or a system that costs too much to run. Tell me about it.',
+        }),
       },
     }),
   },

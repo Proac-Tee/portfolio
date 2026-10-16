@@ -46,7 +46,7 @@ const posts = (await getPosts()).slice(0, 3);
         </p>
         <p class="text-base leading-[1.6rem] text-silk-dim md:text-lg md:leading-7" data-hero>{site.intro}</p>
         <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-base" data-hero>
-          <a href={`mailto:${site.email}`} class="btn">Email me</a>
+          <a href="/contact" class="btn">Say hello</a>
           {site.linkedin && <a href={site.linkedin} class="link py-2 text-silk" rel="me">LinkedIn</a>}
           {site.github && <a href={site.github} class="link py-2 text-silk" rel="me">GitHub</a>}
         </div>

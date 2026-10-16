@@ -16,7 +16,8 @@ const site = await getSite();
       >
         {site.email}
       </a>
-      <div class="flex gap-7 text-base md:gap-8 md:pb-2">
+      <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-base md:gap-x-8 md:pb-2">
+        <a href="/contact" class="btn">Send a message</a>
         {site.linkedin && <a href={site.linkedin} class="link py-2 text-silk" rel="me">LinkedIn</a>}
         {site.github && <a href={site.github} class="link py-2 text-silk" rel="me">GitHub</a>}
         {site.cv && <a href={site.cv} class="link py-2 text-silk">CV (PDF)</a>}

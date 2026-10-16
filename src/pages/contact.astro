@@ -1,0 +1,247 @@
+---
+import { actions, isInputError } from 'astro:actions';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { getSite } from '../lib/content';
+
+// Rendered on request so the form works without JavaScript (POST → action → this page).
+export const prerender = false;
+
+const site = await getSite();
+const result = Astro.getActionResult(actions.contact);
+const sent = result && !result.error;
+const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
+const formError = result?.error && !isInputError(result.error) ? result.error.message : null;
+
+// Keep what the visitor typed when the form comes back with an error.
+let values: Record<string, string> = {};
+if (Astro.request.method === 'POST' && result?.error) {
+  try {
+    const data = await Astro.request.formData();
+    values = Object.fromEntries([...data.entries()].map(([k, v]) => [k, String(v)]));
+  } catch {
+    values = {};
+  }
+}
+const topic = values.topic ?? new URL(Astro.request.url).searchParams.get('topic') ?? 'hiring';
+const topics = [
+  { value: 'hiring', label: 'A role' },
+  { value: 'project', label: 'A project' },
+  { value: 'other', label: 'Something else' },
+];
+const err = (name: string) => (fieldErrors as Record<string, string[] | undefined>)[name]?.[0];
+---
+
+<Layout title="Contact" description={site.contactPageIntro} active="contact">
+  <section aria-labelledby="contact-page-title" class="page grid gap-14 pb-20 pt-10 md:pb-32 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:gap-24">
+    <div class="flex flex-col gap-8">
+      <h1 id="contact-page-title" class="display text-[4.5rem] text-silk md:text-[9rem] xl:text-[11rem]" data-hero>
+        {site.contactPageHeading}
+      </h1>
+      <p class="max-w-[440px] text-xl leading-8 text-silk md:text-2xl md:leading-9" data-hero>{site.contactPageIntro}</p>
+
+      <dl class="flex flex-col gap-5 pt-2 text-base" data-hero>
+        <div class="flex flex-col gap-1">
+          <dt class="text-[0.9375rem] text-silk-dim">Email</dt>
+          <dd><a href={`mailto:${site.email}`} class="link-gold text-lg">{site.email}</a></dd>
+        </div>
+        {
+          (site.linkedin || site.github) && (
+            <div class="flex flex-col gap-1">
+              <dt class="text-[0.9375rem] text-silk-dim">Elsewhere</dt>
+              <dd class="flex gap-6">
+                {site.linkedin && <a href={site.linkedin} class="link py-1 text-silk" rel="me">LinkedIn</a>}
+                {site.github && <a href={site.github} class="link py-1 text-silk" rel="me">GitHub</a>}
+              </dd>
+            </div>
+          )
+        }
+        <div class="flex flex-col gap-1">
+          <dt class="text-[0.9375rem] text-silk-dim">Based in</dt>
+          <dd class="flex items-center gap-3 text-silk">
+            {site.location.split('·')[0].trim()}
+            {site.available && (
+              <span class="flex items-center gap-2.5 text-silk-dim">
+                <span class="led" data-led aria-hidden="true" />
+                {site.availableText}
+              </span>
+            )}
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="lg:pt-6">
+      {
+        sent ? (
+          <div class="flex flex-col gap-6 bg-raised p-8 md:p-12" role="status">
+            <span class="size-4 rounded-full bg-gold" aria-hidden="true" />
+            <h2 class="display text-[3rem] text-silk md:text-[4.5rem]">Message sent</h2>
+            <p class="text-lg leading-7 text-silk">Thank you. It’s in my inbox, and I’ll reply to the address you gave.</p>
+            <a href="/work" class="link inline-flex items-center gap-2 self-start py-2 text-silk">
+              See the work while you wait <Icon name="right" />
+            </a>
+          </div>
+        ) : (
+          <form method="POST" action={actions.contact} class="contact-form flex flex-col gap-8" novalidate data-contact-form>
+            {formError && (
+              <p class="bg-raised px-5 py-4 text-base leading-6 text-silk" role="alert">
+                <span class="font-semibold text-gold">{formError}</span>{' '}
+                <a href={`mailto:${site.email}`} class="link-gold">{site.email}</a>
+              </p>
+            )}
+
+            <fieldset class="flex flex-col gap-3">
+              <legend class="pb-3 text-base font-semibold text-silk">What’s it about?</legend>
+              <div class="flex flex-wrap gap-2.5">
+                {topics.map((t) => (
+                  <label class="topic">
+                    <input type="radio" name="topic" value={t.value} checked={topic === t.value} class="sr-only" />
+                    <span>{t.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="grid gap-8 md:grid-cols-2">
+              <div class="field">
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" value={values.name} aria-invalid={err('name') ? 'true' : undefined} aria-describedby={err('name') ? 'name-error' : undefined} />
+                {err('name') && <p id="name-error" class="error">{err('name')}</p>}
+              </div>
+              <div class="field">
+                <label for="email">Your email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required value={values.email} aria-invalid={err('email') ? 'true' : undefined} aria-describedby={err('email') ? 'email-error' : undefined} />
+                {err('email') && <p id="email-error" class="error">{err('email')}</p>}
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000" aria-invalid={err('message') ? 'true' : undefined} aria-describedby={err('message') ? 'message-error' : 'message-hint'}>{values.message}</textarea>
+              {err('message') ? <p id="message-error" class="error">{err('message')}</p> : <p id="message-hint" class="hint">What you’re building or hiring for, and when.</p>}
+            </div>
+
+            <!-- Honeypot, hidden from people and screen readers. -->
+            <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label for="website">Leave this empty</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-6">
+              <button type="submit" class="btn !min-h-12 !px-7 !text-[1.0625rem]" data-submit>
+                <span data-submit-label>Send message</span>
+                <Icon name="right" class="send-arrow transition-transform duration-300" />
+              </button>
+              <p class="text-[0.9375rem] text-silk-dim">Or email <a href={`mailto:${site.email}`} class="link text-silk">{site.email}</a></p>
+            </div>
+          </form>
+        )
+      }
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Form fields are real controls, so they keep their underline. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .field label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-silk);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    background: var(--color-raised);
+    color: var(--color-silk);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    border: 0;
+    border-bottom: 2px solid var(--color-trace);
+    border-radius: 0;
+    transition: border-color 200ms, background-color 200ms;
+    resize: vertical;
+  }
+  .field input:hover,
+  .field textarea:hover {
+    border-bottom-color: var(--color-silk-dim);
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--color-gold);
+    background: color-mix(in oklab, var(--color-raised) 85%, var(--color-gold));
+  }
+  .field [aria-invalid='true'] {
+    border-bottom-color: #f0a090;
+  }
+  .error {
+    font-size: 0.9375rem;
+    color: #f0a090; /* 7.6:1 on mask: the one error tone, used nowhere else */
+  }
+  .hint {
+    font-size: 0.9375rem;
+    color: var(--color-silk-dim);
+  }
+  /* Topic choice: pads that light up when chosen. */
+  .topic span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    padding: 0.5rem 1.125rem;
+    border-radius: 9999px;
+    background: var(--color-raised);
+    color: var(--color-silk);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 200ms, color 200ms;
+  }
+  .topic span::before {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    border: 2px solid var(--color-gold);
+    transition: background-color 200ms;
+  }
+  .topic:hover span {
+    background: var(--color-copper);
+  }
+  .topic input:checked + span {
+    background: var(--color-silk);
+    color: var(--color-mask);
+  }
+  .topic input:checked + span::before {
+    background: var(--color-gold);
+  }
+  .topic input:focus-visible + span {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  .btn:hover :global(.send-arrow) {
+    transform: translateX(4px);
+  }
+  .btn[aria-busy='true'] {
+    opacity: 0.75;
+    cursor: progress;
+  }
+</style>
+
+<script>
+  // Progressive enhancement: show that the message is on its way.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  form?.addEventListener('submit', () => {
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const label = form.querySelector<HTMLElement>('[data-submit-label]');
+    if (!btn || btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true');
+    if (label) label.textContent = 'Sending…';
+  });
+</script>

@@ -29,6 +29,10 @@ Every section of a project page is optional. Leave a section empty and it doesn'
 
 **CV:** remove your phone number before uploading the PDF.
 
+## Contact form
+
+`/contact` sends messages to your inbox through [Resend](https://resend.com). Copy `.env.example` to `.env` and set `RESEND_API_KEY` (and on your host's environment when you deploy). To send from your own address, verify `babatundetaiwo.com` in Resend and set `CONTACT_FROM`. Until a key is set, the form says it isn't connected and points visitors to your email. The page heading and intro are in Site settings.
+
 Content is saved as YAML in `src/content/`. Images go to `public/images/`.
 
 ## Edit from anywhere (GitHub mode)
@@ -53,3 +57,4 @@ Pages are prerendered. Only `/keystatic` runs on the server, so the site needs a
 - `src/components/BoardTraces.astro`: routes the hero traces to the test-point pads at any screen size
 - `src/scripts/motion.ts`: GSAP motion ("the board powers on"), ScrollSmoother on mouse/trackpad only, all of it off under `prefers-reduced-motion`
 - `src/pages/writing/`: blog index and posts (Markdoc, rendered from Keystatic)
+- `src/pages/contact.astro` + `src/actions/index.ts`: contact form (Astro Action → Resend), works without JavaScript
