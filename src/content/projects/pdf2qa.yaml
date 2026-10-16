@@ -1,0 +1,62 @@
+name: PDF2QA
+order: 1
+featured: true
+kind: ai
+year: '2025'
+summary: Turns documents into questions and answers, and every answer points back to the page it came from.
+stack:
+  - Next.js
+  - AWS
+  - EventBridge
+role: Full-stack lead
+company: Tiiqu Networks, London
+links: []
+heroAlt: PDF2QA showing an answer next to its source page
+results:
+  - tag: Cost
+    value: −80%
+    label: AWS bill, after slow REST jobs became events and queues.
+  - tag: Funding
+    value: $100K
+    label: In AWS credits. The product’s early traction helped win them.
+  - tag: Trust
+    value: Cited
+    label: Every answer links to the page and passage it came from.
+problemHeading: Knowledge stuck in PDFs
+problemLead: >-
+  Teams keep what they know in long documents: policies, manuals, reports.
+  People need one answer, not forty pages.
+problemBody: >-
+  AI can write answers fast. But people stop trusting it the first time it
+  makes something up. So the brief was simple to say and hard to build:
+  answers that people can check for themselves.
+buildHeading: Four parts, one product
+parts:
+  - title: Answers that show their source
+    body: >-
+      Each answer is written from one passage, and stores the page and the
+      passage with it. Readers open the source in one click.
+  - title: Events instead of long requests
+    body: >-
+      Processing a document took longer than any request should. I replaced the
+      long REST calls with events and queues. Workers pick up each step and
+      retry on failure. The AWS bill dropped by 80%.
+  - title: A ledger for every token
+    body: >-
+      People spend tokens to process documents. I designed a fault-tolerant
+      ledger that handles single payments and organisation-wide money flows,
+      so balances always add up.
+  - title: A shared component library
+    body: >-
+      The interface runs on @coniungo/ui, the React library I open-sourced.
+      Other teams now build with it too.
+schematicHeading: How a PDF becomes answers
+schematic: /images/schematics/pdf2qa.svg
+schematicCaption: >-
+  Simplified. Each worker step runs on its own, so a slow page never blocks the
+  rest of the document, and a failed step retries without starting over.
+gallery: []
+lessons:
+  - Start with events on day one. Moving off long requests later cost us weeks.
+  - Write the ledger’s tests before its code. Money bugs are the hardest to undo.
+  - Measure answer quality from the start, with real questions from real users.

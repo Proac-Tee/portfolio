@@ -1,0 +1,28 @@
+name: Breath analyser
+order: 6
+featured: true
+kind: hardware
+year: '2021'
+summary: A semiconductor breathalyser that makes factory floors safer.
+stack:
+  - C++
+  - Arduino
+  - Sensors
+role: Engineer
+company: Research project
+links:
+  - label: Paper
+    url: https://www.researchgate.net/publication/351485720_Stemming_Alcohol-Based_Industrial_Fatalities_Through_Enhanced_Breathalyser_Sensitivity
+results:
+  - tag: Safety
+    value: −60%
+    label: Fewer alcohol-related injuries on the factory floor.
+problemHeading: ''
+problemLead: ''
+problemBody: ''
+buildHeading: ''
+parts: []
+schematicHeading: ''
+schematicCaption: ''
+gallery: []
+lessons: []

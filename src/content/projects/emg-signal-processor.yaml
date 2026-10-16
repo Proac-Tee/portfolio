@@ -1,0 +1,31 @@
+name: EMG signal processor
+order: 5
+featured: true
+kind: hardware
+year: '2023'
+summary: A wearable that filters muscle signals to help people move.
+stack:
+  - Python
+  - BITalino
+  - LSL
+role: Engineer
+company: University of Essex
+links:
+  - label: GitHub
+    url: https://github.com/Proac-Tee/bitalino_project
+results:
+  - tag: Signal
+    value: +35%
+    label: Filtering efficiency from the Python processing pipeline.
+  - tag: People
+    value: +15%
+    label: Better mobility results for users with movement impairments.
+problemHeading: ''
+problemLead: ''
+problemBody: ''
+buildHeading: ''
+parts: []
+schematicHeading: ''
+schematicCaption: ''
+gallery: []
+lessons: []

@@ -1,0 +1,269 @@
+---
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import Layout from '../../layouts/Layout.astro';
+import TestPoints from '../../components/TestPoints.astro';
+import Contact from '../../components/Contact.astro';
+import { getProjects, kindLabel, type Project } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length], total: projects.length },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+  total: number;
+}
+const { project: p, next, total } = Astro.props;
+
+// SVG schematics are inlined so their labels use the site's fonts and colours.
+let schematicSvg: string | null = null;
+if (p.schematic?.endsWith('.svg')) {
+  schematicSvg = await readFile(path.join(process.cwd(), 'public', p.schematic), 'utf8').catch(() => null);
+}
+
+const sections = [
+  (p.problemHeading || p.problemLead) && { id: 'problem', label: 'The problem' },
+  p.parts.length > 0 && { id: 'built', label: 'What I built' },
+  p.schematic && { id: 'schematic', label: 'Schematic' },
+  p.gallery.length > 0 && { id: 'gallery', label: 'Gallery' },
+  p.lessons.length > 0 && { id: 'lessons', label: 'What I’d change' },
+].filter(Boolean) as { id: string; label: string }[];
+const n = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+
+const params = [
+  { k: 'Role', v: p.role },
+  { k: 'Company', v: p.company },
+  { k: 'Timeline', v: p.year },
+  { k: 'Stack', v: p.stack.join(', ') },
+].filter((r) => r.v);
+---
+
+<Layout title={p.name} description={p.summary} active="work">
+  <article>
+    <div class="page flex items-center justify-between pt-6 md:pt-8">
+      <a href="/work" class="label link text-silk">← All work</a>
+      <span class="label hidden text-silk-dim sm:block">Datasheet · {p.designator} of {String(total).padStart(2, '0')}</span>
+    </div>
+
+    <!-- Title block -->
+    <header class="page flex flex-col gap-10 pb-14 pt-10 md:pb-20 md:pt-16 lg:flex-row lg:items-end lg:justify-between lg:gap-20">
+      <div class="flex min-w-0 flex-1 flex-col gap-6 md:gap-7">
+        <div class="flex items-center gap-3">
+          <span class="size-2.5 bg-gold" aria-hidden="true"></span>
+          <span class="label text-gold">{p.designator} — {kindLabel[p.kind]} · {p.year}</span>
+        </div>
+        <h1 class="display break-words text-[clamp(4rem,15vw,16.25rem)] text-silk" data-hero>{p.name}</h1>
+        <p class="max-w-[720px] text-[1.375rem] leading-8 tracking-[-0.01em] text-silk md:text-3xl md:leading-10" data-hero>
+          {p.summary}
+        </p>
+      </div>
+      {
+        (params.length > 0 || p.links.length > 0) && (
+          <dl class="w-full shrink-0 border-t-2 border-silk lg:w-[420px]" data-hero>
+            {params.map((r) => (
+              <div class="flex border-b border-copper py-3.5">
+                <dt class="label w-[120px] shrink-0 pt-0.5 text-xs text-silk-dim">{r.k}</dt>
+                <dd class="text-base leading-[1.4rem] text-silk">{r.v}</dd>
+              </div>
+            ))}
+            {p.links.length > 0 && (
+              <div class="flex border-b border-copper py-3.5">
+                <dt class="label w-[120px] shrink-0 pt-0.5 text-xs text-silk-dim">Links</dt>
+                <dd class="flex flex-wrap gap-5 font-mono text-[0.8125rem]">
+                  {p.links.map((l) => (
+                    <a href={l.url} class="link-gold" target="_blank" rel="noopener">{l.label} ↗</a>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
+    </header>
+
+    <!-- Hero image -->
+    {
+      p.heroImage && (
+        <div class="page">
+          <div class="footprint overflow-visible">
+            <img src={p.heroImage} alt={p.heroAlt ?? ''} class="block aspect-[1312/680] w-full object-cover" />
+          </div>
+        </div>
+      )
+    }
+
+    {
+      p.results.length > 0 && (
+        <div class:list={['pt-16 md:pt-24', !p.heroImage && 'md:pt-4']}>
+          <TestPoints points={p.results} variant="open" />
+        </div>
+      )
+    }
+
+    <!-- Body -->
+    {
+      sections.some((s) => s.id === 'problem' || s.id === 'built') && (
+        <div class="page flex gap-[120px] pb-20 pt-20 md:pb-[120px] md:pt-32">
+          <nav aria-label="On this page" class="sticky top-8 hidden w-[260px] shrink-0 self-start border-t border-copper lg:block">
+            <span class="label block pb-5 pt-4 text-xs tracking-[0.14em] text-silk-dim">Contents</span>
+            <ol>
+              {sections.map((s, i) => (
+                <li>
+                  <a href={`#${s.id}`} class="group flex items-center gap-3 py-2.5" data-toc={s.id}>
+                    <span class:list={['size-2 rounded-full', i === 0 ? 'bg-gold' : 'border-2 border-copper']} aria-hidden="true" />
+                    <span class="font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-silk-dim transition-colors group-hover:text-silk">
+                      {n(s.id)} {s.label}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div class="flex max-w-[760px] flex-1 flex-col gap-24">
+            {(p.problemHeading || p.problemLead) && (
+              <section id="problem" aria-labelledby="problem-title" class="flex scroll-mt-8 flex-col gap-7">
+                <span class="label text-gold">{n('problem')} — The problem</span>
+                {p.problemHeading && <h2 id="problem-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-reveal>{p.problemHeading}</h2>}
+                {p.problemLead && <p class="text-xl leading-8 text-silk md:text-[1.375rem] md:leading-[2.125rem]">{p.problemLead}</p>}
+                {p.problemBody && <p class="text-base leading-7 text-silk-dim md:text-lg md:leading-[1.875rem]">{p.problemBody}</p>}
+              </section>
+            )}
+
+            {p.parts.length > 0 && (
+              <section id="built" aria-labelledby="built-title" class="flex scroll-mt-8 flex-col gap-7">
+                <span class="label text-gold">{n('built')} — What I built</span>
+                {p.buildHeading && <h2 id="built-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-reveal>{p.buildHeading}</h2>}
+                <ol class="border-t border-copper">
+                  {p.parts.map((part, i) => (
+                    <li class="flex gap-5 border-b border-copper py-7 md:gap-7" data-reveal>
+                      <span class="label w-8 shrink-0 pt-1.5 text-silk-dim md:w-12">R{i + 1}</span>
+                      <div class="flex flex-1 flex-col gap-2">
+                        <h3 class="text-xl font-semibold leading-[1.875rem] text-silk md:text-[1.375rem]">{part.title}</h3>
+                        <p class="text-base leading-7 text-silk-dim md:text-[1.0625rem]">{part.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </div>
+        </div>
+      )
+    }
+
+    <!-- Schematic -->
+    {
+      p.schematic && (
+        <section id="schematic" aria-labelledby="schematic-title" class="scroll-mt-8 border-y border-copper bg-raised">
+          <div class="page flex flex-col gap-10 py-[72px] md:gap-16 md:pb-[120px] md:pt-28">
+            <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div class="flex flex-col gap-5">
+                <span class="label text-gold">{n('schematic')} — Schematic</span>
+                <h2 id="schematic-title" class="display text-balance text-[3rem] text-silk md:text-[6rem]" data-reveal>
+                  {p.schematicHeading || 'How it works'}
+                </h2>
+              </div>
+              <div class="flex gap-6 md:flex-col md:gap-2.5 md:pb-2" aria-hidden="true">
+                <span class="flex items-center gap-2.5"><span class="h-0.5 w-7 bg-gold" /><span class="label text-xs text-silk-dim">Main signal</span></span>
+                <span class="flex items-center gap-2.5"><span class="h-0.5 w-7 bg-trace" /><span class="label text-xs text-silk-dim">Side path</span></span>
+              </div>
+            </div>
+            <div class="-mx-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0" data-schematic>
+              {schematicSvg ? (
+                <div class="min-w-[880px] [&_svg]:h-auto [&_svg]:w-full" set:html={schematicSvg} />
+              ) : (
+                <img src={p.schematic} alt={`${p.name} architecture`} class="w-full min-w-[880px]" />
+              )}
+            </div>
+            <p class="label text-xs text-silk-dim md:hidden" aria-hidden="true">Scroll sideways →</p>
+            {p.schematicCaption && <p class="max-w-[640px] text-base leading-[1.625rem] text-silk-dim md:text-[1.0625rem]">{p.schematicCaption}</p>}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Gallery -->
+    {
+      p.gallery.length > 0 && (
+        <section id="gallery" aria-label="Gallery" class="page flex scroll-mt-8 flex-col gap-10 pt-20 md:pt-[120px]">
+          <span class="label text-gold">{n('gallery')} — Gallery</span>
+          <div class="flex flex-col gap-8 md:flex-row">
+            {p.gallery.map((g, i) => (
+              <figure class:list={['flex flex-col gap-3.5', g.tall ? 'md:w-[420px] md:shrink-0' : 'md:flex-1']} data-reveal>
+                {g.image && <img src={g.image} alt={g.caption} loading="lazy" class="w-full border border-copper bg-raised object-cover" />}
+                <figcaption class="label text-xs normal-case tracking-[0.08em] text-silk-dim">FIG {i + 1} · {g.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Lessons -->
+    {
+      p.lessons.length > 0 && (
+        <section id="lessons" aria-labelledby="lessons-title" class="page flex scroll-mt-8 flex-col gap-10 py-20 md:gap-12 md:py-32">
+          <div class="flex flex-col gap-5">
+            <span class="label text-gold">{n('lessons')} — What I’d change</span>
+            <h2 id="lessons-title" class="display text-[3rem] text-silk md:text-[4.5rem]" data-reveal>Next time</h2>
+          </div>
+          <ol class="flex flex-col border-t-2 border-silk md:flex-row">
+            {p.lessons.map((lesson, i) => (
+              <li class:list={['flex flex-1 flex-col gap-3.5 border-copper py-7 md:py-0 md:pt-7', i > 0 && 'border-t md:border-l md:border-t-0 md:pl-10', i < p.lessons.length - 1 && 'md:pr-10']} data-reveal>
+                <span class="display text-5xl text-gold">{String(i + 1).padStart(2, '0')}</span>
+                <p class="text-lg leading-7 text-silk">{lesson}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <!-- Next -->
+    <a
+      href={`/work/${next.slug}`}
+      class="group mt-16 block border-y border-copper bg-raised md:mt-0"
+    >
+      <div class="page flex flex-col gap-6 py-14 md:flex-row md:items-end md:justify-between md:pb-20 md:pt-[72px]">
+        <div class="flex flex-col gap-4">
+          <span class="label text-silk-dim">Next component — {next.designator}</span>
+          <span class="display text-[4rem] text-silk transition-colors group-hover:text-gold md:text-[9rem] xl:text-[11.25rem]">
+            {next.name} →
+          </span>
+        </div>
+        <p class="max-w-[340px] text-base leading-7 text-silk-dim md:pb-4 md:text-lg">{next.summary}</p>
+      </div>
+    </a>
+  </article>
+
+  <Contact />
+</Layout>
+
+<script>
+  // Contents rail: light the section in view.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc]');
+  if (links.length) {
+    const set = (id: string) =>
+      links.forEach((a) => {
+        const dot = a.firstElementChild as HTMLElement;
+        const on = a.dataset.toc === id;
+        dot.className = `size-2 rounded-full ${on ? 'bg-gold' : 'border-2 border-copper'}`;
+        (a.lastElementChild as HTMLElement).style.color = on ? 'var(--color-silk)' : '';
+      });
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && set(e.target.id)),
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    links.forEach((a) => {
+      const el = document.getElementById(a.dataset.toc!);
+      if (el) io.observe(el);
+    });
+  }
+</script>

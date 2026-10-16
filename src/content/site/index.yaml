@@ -1,0 +1,40 @@
+firstName: Babatunde
+lastName: Taiwo
+location: London, UK · 51.50°N 0.12°W
+available: true
+availableText: Open to new work
+lead: >-
+  I’m a software engineer in London. I build the systems people rely on
+  without thinking about them, and I make them cheaper to run.
+intro: >-
+  Trained as an electrical engineer, so I still think in signals, faults and
+  failure paths. Six years across payments, marketplaces, AI and telecoms.
+email: dev@babatundetaiwo.com
+linkedin: https://www.linkedin.com/in/babatunde-yusuf-taiwo
+github: https://github.com/Proac-Tee
+testPoints:
+  - value: −80%
+    label: AWS costs at Tiiqu, after I replaced slow REST jobs with events.
+  - value: −60%
+    label: Server costs at 16Bags, moving busy work onto serverless events.
+  - value: 10×
+    label: More reliable telecoms sites at Arnergy, with Python fault detection.
+  - value: 6+ yrs
+    label: Shipping software, from network operations to AI products.
+workHeading: Things I’ve built
+workIntro: Products, a library and two pieces of hardware. Each one has a write-up.
+careerHeading: Where I’ve worked
+aboutHeadline: >-
+  I started in network operations in Lagos, chasing faults. Now I design
+  software so those faults never reach anyone.
+aboutBody: >-
+  I like event-driven systems, honest numbers and code a new teammate can read
+  on day one. I hold a BEng in Electrical and Electronics Engineering and an
+  MSc in Computer Engineering from the University of Essex. Away from a
+  keyboard, I play basketball and train at the gym.
+memberships:
+  - IET member
+  - BCS member
+  - IAENG
+  - NSE graduate
+contactHeadline: Got a system that should cost less?

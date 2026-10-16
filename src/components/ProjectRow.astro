@@ -1,0 +1,35 @@
+---
+import type { Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const href = `/work/${project.slug}`;
+---
+
+<li class="group relative border-b border-copper" data-reveal>
+  <a href={href} class="absolute inset-0 z-10" aria-label={`${project.name}: read the write-up`}></a>
+  <div class="flex flex-col gap-2 py-[22px] md:flex-row md:items-center md:gap-0 md:py-8">
+    <div class="flex items-center justify-between md:w-28 md:shrink-0">
+      <div class="flex items-center gap-2.5 md:gap-3">
+        <span class="size-2 bg-gold md:size-2.5" aria-hidden="true"></span>
+        <span class="label text-xs text-silk-dim md:text-sm">
+          {project.designator}<span class="md:hidden"> · {project.year}</span>
+        </span>
+      </div>
+      <span class="label text-xs text-gold underline underline-offset-4 md:hidden">Read →</span>
+    </div>
+    <div class="flex flex-1 flex-col gap-1.5 md:pr-16">
+      <h3 class="display text-[2.25rem] leading-[1.05] text-silk transition-colors group-hover:text-gold md:text-[3.25rem] md:leading-none">
+        {project.name}
+      </h3>
+      <p class="text-base leading-6 text-silk-dim md:text-lg md:leading-7">{project.summary}</p>
+    </div>
+    <span class="label hidden w-80 shrink-0 text-silk-dim lg:block">{project.stack.join(' · ')}</span>
+    <span class="label hidden w-[120px] shrink-0 text-silk-dim md:block">{project.year}</span>
+    <span class="label hidden w-[120px] shrink-0 text-right text-gold underline underline-offset-[5px] md:block">
+      Read →
+    </span>
+  </div>
+</li>

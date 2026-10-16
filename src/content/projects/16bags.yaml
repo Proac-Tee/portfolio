@@ -1,0 +1,34 @@
+name: 16Bags
+order: 2
+featured: true
+kind: product
+year: 2023–now
+summary: A marketplace for buying and merging mid-sized businesses.
+stack:
+  - React
+  - Node
+  - Serverless
+role: Lead software engineer
+company: 16Bags, remote
+links: []
+results:
+  - tag: Cost
+    value: −60%
+    label: Server costs, after moving busy work onto serverless events.
+problemHeading: Good businesses, closing for the wrong reasons
+problemLead: >-
+  Mid-sized companies often downsize when a merger or sale would keep people in
+  work. Finding the right buyer is slow and opaque.
+problemBody: ''
+buildHeading: What I built
+parts:
+  - title: A verified marketplace
+    body: Business verification, so buyers know who they’re talking to.
+  - title: Live deal rooms
+    body: Real-time dashboards and an integrated chat for each deal.
+  - title: Event-driven back end
+    body: Serverless integrations that scale with load and cut server costs by 60%.
+schematicHeading: ''
+schematicCaption: ''
+gallery: []
+lessons: []

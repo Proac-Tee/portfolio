@@ -1,0 +1,99 @@
+---
+interface Props {
+  active?: 'work' | 'experience' | 'writing';
+  site: { email: string; cv?: string | null };
+}
+const { active, site } = Astro.props;
+
+const nav = [
+  { key: 'work', label: 'Work', href: '/work' },
+  { key: 'experience', label: 'Experience', href: '/#experience' },
+  { key: 'about', label: 'About', href: '/#about' },
+];
+---
+
+<header class="relative z-20 border-b border-copper">
+  <div class="page flex items-center justify-between py-5 md:py-7">
+    <a href="/" class="flex items-center gap-3.5" aria-label="Home">
+      <span class="size-3.5 rounded-full border-2 border-gold" aria-hidden="true"></span>
+      <span class="label font-medium text-silk">BT-01</span>
+      <span class="label hidden text-silk-dim sm:inline">Rev 2026.10</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden items-center gap-10 md:flex">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'label transition-colors hover:text-gold',
+              active === item.key ? 'text-gold underline underline-offset-[6px]' : 'text-silk',
+            ]}
+            aria-current={active === item.key ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      {site.cv && <a href={site.cv} class="label text-silk transition-colors hover:text-gold">CV ↓</a>}
+      <a
+        href={`mailto:${site.email}`}
+        class="label rounded-full bg-gold px-[18px] py-2.5 font-medium text-mask transition-[filter] hover:brightness-110"
+      >
+        Say hello
+      </a>
+    </nav>
+
+    <button
+      type="button"
+      class="label flex h-11 items-center gap-2.5 px-1 text-silk md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-button
+    >
+      <span data-menu-label>Menu</span>
+      <span class="flex flex-col gap-[5px]" aria-hidden="true">
+        <span class="block h-0.5 w-5 bg-silk"></span>
+        <span class="block h-0.5 w-5 bg-silk"></span>
+      </span>
+    </button>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    aria-label="Main"
+    class="hidden border-t border-copper bg-mask md:hidden"
+    data-menu
+  >
+    <ul class="page flex flex-col py-4">
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} class="display block py-3 text-[2.75rem] text-silk">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="flex gap-6 pb-2 pt-5">
+        <a href={`mailto:${site.email}`} class="label link-gold">Say hello</a>
+        {site.cv && <a href={site.cv} class="label link">CV ↓</a>}
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    menu?.classList.toggle('hidden', !open);
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+  });
+  menu?.querySelectorAll('a').forEach((a) =>
+    a.addEventListener('click', () => button?.click()),
+  );
+</script>

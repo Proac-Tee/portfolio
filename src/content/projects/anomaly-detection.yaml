@@ -1,0 +1,29 @@
+name: Anomaly detection
+order: 4
+featured: true
+kind: ai
+year: '2024'
+summary: A webcam model that flags unusual activity across a university floor.
+stack:
+  - PyTorch
+  - ONNX
+  - Next.js
+role: Engineer
+company: Covenant University
+links:
+  - label: Live app
+    url: https://cu-detection-app.vercel.app
+results: []
+problemHeading: ''
+problemLead: ''
+problemBody: ''
+buildHeading: What I built
+parts:
+  - title: A detection model
+    body: Trained in Python on spatial and behavioural features to spot unusual activity.
+  - title: A live dashboard
+    body: Next.js streams the webcam, tracks detections and saves screenshot evidence automatically.
+schematicHeading: ''
+schematicCaption: ''
+gallery: []
+lessons: []

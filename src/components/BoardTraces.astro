@@ -1,0 +1,71 @@
+---
+// Draws copper traces from each top-row test point ([data-pad]) up into the
+// empty space below [data-trace-from], then out to the right edge of the board.
+// Wrap the hero and the test points in an element with data-board.
+---
+
+<svg
+  class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+  aria-hidden="true"
+  data-traces
+></svg>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function draw(board: HTMLElement) {
+    const svg = board.querySelector<SVGSVGElement>('[data-traces]');
+    const from = board.querySelector<HTMLElement>('[data-trace-from]');
+    if (!svg || !from) return;
+    svg.replaceChildren();
+
+    const box = board.getBoundingClientRect();
+    const pads = [...board.querySelectorAll<HTMLElement>('[data-pad]')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, top: r.top - box.top };
+    });
+    if (!pads.length) return;
+
+    // Only the first row of pads gets a trace; lower rows would cross content.
+    const firstTop = Math.min(...pads.map((p) => p.top));
+    const row = pads.filter((p) => Math.abs(p.top - firstTop) < 4).sort((a, b) => a.x - b.x);
+
+    const spaceTop = from.getBoundingClientRect().bottom - box.top + 44;
+    const spaceBottom = firstTop - 40;
+    const width = box.width;
+    const step = Math.min(18, Math.max(10, (spaceBottom - spaceTop) / (row.length + 1)));
+    const c = 14; // 45° chamfer
+
+    row.forEach((pad, i) => {
+      const level = spaceTop + i * step;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', `M${pad.x} ${pad.top} V${level + c} L${pad.x + c} ${level} H${width}`);
+      path.setAttribute('stroke', 'var(--color-trace)');
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('data-trace', '');
+      svg.append(path);
+
+      const via = document.createElementNS(NS, 'circle');
+      via.setAttribute('cx', String(width - (width < 768 ? 34 : 60) - i * (width < 768 ? 22 : 24)));
+      via.setAttribute('cy', String(level));
+      via.setAttribute('r', '5');
+      via.setAttribute('fill', 'var(--color-mask)');
+      via.setAttribute('stroke', 'var(--color-gold)');
+      via.setAttribute('stroke-width', '2');
+      via.setAttribute('data-via', '');
+      svg.append(via);
+    });
+
+    board.dispatchEvent(new CustomEvent('traces:drawn', { bubbles: true }));
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>('[data-board]').forEach((board) => {
+      draw(board);
+      new ResizeObserver(() => draw(board)).observe(board);
+    });
+  }
+
+  document.fonts?.ready.then(init) ?? init();
+</script>

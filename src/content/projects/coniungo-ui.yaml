@@ -1,0 +1,29 @@
+name: '@coniungo/ui'
+order: 3
+featured: true
+kind: library
+year: '2025'
+summary: An open-source React component library. Several teams build with it.
+stack:
+  - TypeScript
+  - Storybook
+  - npm
+role: Author and maintainer
+company: Open source
+links:
+  - label: npm
+    url: https://www.npmjs.com/package/@coniungo/ui
+results: []
+problemHeading: ''
+problemLead: ''
+problemBody: ''
+buildHeading: What I built
+parts:
+  - title: Pixel-perfect, customisable components
+    body: Built with Vite, TypeScript, React, Rollup and Tailwind CSS, documented in Storybook.
+  - title: Releases on autopilot
+    body: GitHub Actions test and publish every version to npm.
+schematicHeading: ''
+schematicCaption: ''
+gallery: []
+lessons: []

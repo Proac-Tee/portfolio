@@ -1,0 +1,14 @@
+# Locally installed agent skills (reinstall from skills-lock.json)
+.agents/
+.claude/skills/
+
+# Reference DESIGN.md library (cloned from voltagent/awesome-design-md)
+.design-library/
+
+# Build and dependencies
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
