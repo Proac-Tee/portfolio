@@ -43,13 +43,21 @@ Content is saved in `src/content/` (YAML and Markdoc). Images go to `public/imag
 
 ## Deploy to Cloudflare
 
-Every page is prerendered except `/contact` and `/keystatic`, which run as a Cloudflare Worker (`@astrojs/cloudflare`).
+Every page is prerendered except `/contact` and `/keystatic`, which run as a Cloudflare Worker (`@astrojs/cloudflare`), named `babatunde-portfolio`.
 
-1. In Cloudflare, create a Workers project from this GitHub repo. Build command `pnpm build`.
-2. Add the secrets `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` to the Worker. The site reads them through `astro:env`, so they work on Cloudflare and locally.
-3. Point `babatundetaiwo.com` at the Worker.
+- **By hand:** `pnpm build && npx wrangler deploy`. Run `npx wrangler login` once first.
+- **On every push (needed for GitHub mode):** in the Cloudflare dashboard, open the Worker, then *Settings → Build*, and connect `Proac-Tee/portfolio`, branch `main`. Build command `pnpm build`, deploy command `npx wrangler deploy`.
 
-`/rss.xml` and `/sitemap-index.xml` are built with the site.
+Secrets go on the Worker (*Settings → Variables and secrets*, or `npx wrangler secret put NAME`). The site reads them through `astro:env`:
+
+| Secret | For |
+|---|---|
+| `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` | the contact form |
+| `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` | editing the live site |
+
+`PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` is not a secret. It's read at build time, so add it under *Settings → Build → Variables*.
+
+When you add your domain, attach `babatundetaiwo.com` and `www.babatundetaiwo.com` to the Worker under *Settings → Domains & Routes*.
 
 ## Search engines
 
@@ -61,12 +69,19 @@ Every page is prerendered except `/contact` and `/keystatic`, which run as a Clo
 
 ## Edit from anywhere (GitHub mode)
 
-Local mode writes files on your machine. To edit the live site from a browser:
+The live site's editor at `/keystatic` saves to GitHub: each save is a commit to `main`, and Cloudflare rebuilds the site. `pnpm dev` still writes local files.
 
-1. In `keystatic.config.ts`, set `storage: { kind: 'github', repo: 'Proac-Tee/portfolio' }`.
-2. Deploy, open `/keystatic` on the live site, and follow the prompt to create the Keystatic GitHub app. Add `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET` and `KEYSTATIC_SECRET` to the Worker.
+One-time setup:
 
-Each save becomes a commit, and Cloudflare rebuilds the site.
+1. Create the Keystatic GitHub app from your machine. GitHub only allows this from `pnpm dev`:
+   ```bash
+   PUBLIC_KEYSTATIC_STORAGE=github pnpm dev
+   ```
+   Open http://127.0.0.1:4321/keystatic and choose *Create GitHub App*. Install it on `Proac-Tee/portfolio` only. Keystatic writes the four `KEYSTATIC_*` values to `.env` (ignored by git).
+2. On github.com, open the app's settings and add the live callback URL. Add the domain's one later:
+   `https://<worker>.workers.dev/api/keystatic/github/oauth/callback`
+3. Copy the three secrets from `.env` to the Worker, and the slug to the build variables (see "Deploy to Cloudflare").
+4. Connect the repo to Cloudflare so each save redeploys.
 
 ## Code map
 
