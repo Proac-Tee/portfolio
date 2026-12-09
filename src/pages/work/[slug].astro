@@ -33,7 +33,7 @@ const synopsis = [
 const prose = 'text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]';
 ---
 
-<Layout title={p.name} description={p.summary} active="work">
+<Layout title={p.name} description={p.summary} active="work" image={p.heroImage} imageAlt={p.heroAlt}>
   <article>
     <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
       <p class="text-small text-body md:text-body">{project.id} — {kindLabel[p.kind]}</p>

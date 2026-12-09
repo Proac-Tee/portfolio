@@ -2,13 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import ManSection from '../components/ManSection.astro';
 import { getSite, getRoles } from '../lib/content';
+import { personId } from '../lib/seo';
 
 const site = await getSite();
 const roles = await getRoles();
+const profile = {
+  '@type': 'ProfilePage',
+  url: new URL('/about', Astro.site).href,
+  mainEntity: { '@id': personId(Astro.site) },
+};
 const prose = 'text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]';
 ---
 
-<Layout title="About" description={site.aboutHeadline ?? site.lead} active="about">
+<Layout title="About" description={site.aboutHeadline ?? site.lead} active="about" schema={[profile]}>
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">{site.fullName.toLowerCase()} — {site.tagline}</p>
     {

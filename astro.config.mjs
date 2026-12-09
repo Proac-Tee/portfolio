@@ -13,13 +13,15 @@ const site = 'https://www.babatundetaiwo.com';
 // (/keystatic) run on request, on Cloudflare.
 export default defineConfig({
   site,
+  // One URL per page, without a trailing slash, to match every internal link.
+  trailingSlash: 'never',
+  build: { format: 'file' },
   integrations: [
     react(),
     markdoc(),
     keystatic(),
     sitemap({
-      customPages: [`${site}/contact`],
-      filter: (page) => !page.includes('/keystatic'),
+      filter: (page) => !page.includes('/keystatic') && !page.includes('/api/'),
     }),
   ],
   adapter: cloudflare(),

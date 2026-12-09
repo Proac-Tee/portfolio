@@ -3,19 +3,38 @@ import '../styles/global.css';
 import Header, { type Section } from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSite } from '../lib/content';
+import { person } from '../lib/seo';
 
 interface Props {
   title?: string;
   description?: string | null | undefined;
   active?: Section;
   type?: 'website' | 'article';
+  /** Social card image: a path under public/ or a full URL. Defaults to /og.png. */
+  image?: string | null | undefined;
+  imageAlt?: string | null | undefined;
+  /** Keep this page out of search results (404). */
+  noindex?: boolean;
+  published?: Date;
+  modified?: Date | undefined;
+  /** Extra schema.org objects for this page. The person is always included. */
+  schema?: Record<string, unknown>[];
 }
 
 const site = await getSite();
-const { title, description, active, type = 'website' } = Astro.props;
+const { title, description, active, type = 'website', image, imageAlt, noindex = false, published, modified, schema = [] } = Astro.props;
 const pageTitle = title ? `${title} · ${site.fullName}` : `${site.fullName} · ${site.tagline}`;
-const pageDescription = description ?? site.lead;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const pageDescription = description ?? site.lead ?? '';
+// Pages build to about.html etc. but are served at /about: drop the extension.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+const canonical = new URL(path, Astro.site).href;
+const ogImage = new URL(image ?? '/og.png', Astro.site).href;
+const ogImageAlt = image ? (imageAlt ?? '') : `${site.fullName}, ${site.tagline}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [person(site, Astro.site), ...schema],
+};
 ---
 
 <!doctype html>
@@ -25,15 +44,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
-    <link rel="canonical" href={canonical} />
+    <meta name="author" content={site.fullName} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.fullName}: writing`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={site.fullName} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:type" content={type} />
+    <meta property="og:image" content={ogImage} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
+    {type === 'article' && <meta property="article:author" content={new URL('/about', Astro.site).href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="sr-only text-small focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
