@@ -1,5 +1,5 @@
 ---
-export type Section = 'writing' | 'go' | 'work' | 'now' | 'about';
+export type Section = 'writing' | 'go' | 'work' | 'now' | 'about' | 'contact';
 
 interface Props {
   active?: Section | undefined;
@@ -11,6 +11,7 @@ const items: { id: Section; href: string }[] = [
   { id: 'work', href: '/work' },
   { id: 'now', href: '/now' },
   { id: 'about', href: '/about' },
+  { id: 'contact', href: '/contact' },
 ];
 ---
 
@@ -18,7 +19,7 @@ const items: { id: Section; href: string }[] = [
   <div class="flex flex-col gap-3 border-b border-rule pb-4 text-small min-[560px]:flex-row min-[560px]:items-baseline min-[560px]:justify-between">
     <a href="/" class="font-bold text-ink hover:text-cursor" aria-label="babatunde(1), home">babatunde(1)</a>
     <nav aria-label="Main">
-      <ul class="flex flex-wrap gap-x-6 gap-y-1 md:gap-x-7">
+      <ul class="flex flex-wrap gap-x-3 gap-y-1 min-[400px]:gap-x-6 md:gap-x-7">
         {
           items.map((item) => (
             <li>

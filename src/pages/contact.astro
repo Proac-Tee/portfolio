@@ -33,7 +33,7 @@ const err = (name: string) => (fieldErrors as Record<string, string[] | undefine
 const prose = 'text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]';
 ---
 
-<Layout title="Contact" description={site.contactPageIntro}>
+<Layout title="Contact" description={site.contactPageIntro} active="contact">
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">contact — write to {site.firstName.toLowerCase()}</p>
     <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
