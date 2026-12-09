@@ -3,12 +3,22 @@ lastName: Taiwo
 location: London, UK · 51.50°N 0.12°W
 available: true
 availableText: Open to new work
+tagline: software engineer in London
+statement: >-
+  I build the systems people rely on without thinking about them. Now I’m
+  learning Go from zero, in public.
 lead: >-
   I’m a software engineer in London. I build the systems people rely on
   without thinking about them, and I make them cheaper to run.
 intro: >-
   Trained as an electrical engineer, so I still think in signals, faults and
   failure paths. Six years across payments, marketplaces, AI and telecoms.
+learning: >-
+  This winter I’m learning Go properly, from hello, world up. Each week I write
+  down what I learned and what I got wrong.
+bugs: >-
+  Still new to Go. If a post gets something wrong, email me and I’ll fix it and
+  credit you:
 email: dev@babatundetaiwo.com
 linkedin: https://www.linkedin.com/in/babatunde-yusuf-taiwo
 github: https://github.com/Proac-Tee

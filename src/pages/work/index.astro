@@ -1,25 +1,35 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import ProjectRow from '../../components/ProjectRow.astro';
-import Contact from '../../components/Contact.astro';
-import { getProjects } from '../../lib/content';
+import ManSection from '../../components/ManSection.astro';
+import { getProjects, kindLabel } from '../../lib/content';
 
 const projects = await getProjects();
 ---
 
-<Layout title="Work" description="Products, a library and hardware I’ve built, each with a write-up." active="work">
-  <section aria-labelledby="work-title" class="page flex flex-col gap-8 pb-20 pt-10 md:gap-14 md:pb-32 md:pt-16">
-    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-12">
-      <h1 id="work-title" class="display text-[4.5rem] text-silk md:text-[9rem] xl:text-[12rem]" data-hero>
-        Things I’ve built
-      </h1>
-      <p class="max-w-[380px] text-lg leading-7 text-silk md:pb-4" data-hero>
-        {projects.length} projects across products, a library, AI and hardware. Each has a write-up.
-      </p>
-    </div>
-    <ul class="flex flex-col">
-      {projects.map((project) => <ProjectRow project={project} />)}
+<Layout title="Work" description="Products, a library and two pieces of hardware. Each one has a write-up." active="work">
+  <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
+    <p class="text-small text-body md:text-body">work — things I’ve built</p>
+    <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
+      Products, a library and two pieces of hardware.<span class="cursor" aria-hidden="true"></span>
+    </h1>
+  </ManSection>
+
+  <ManSection name="PROJECTS" id="projects">
+    <ul>
+      {
+        projects.map((p) => (
+          <li class="border-t border-rule">
+            <a href={`/work/${p.id}`} class="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-0">
+              <span class="shrink-0 text-small font-bold text-ink group-hover:text-cursor sm:w-52 sm:pr-4 md:text-body">{p.data.name}</span>
+              <span class="min-w-0 flex-1 text-small text-body md:leading-[1.625rem]">{p.data.summary}</span>
+              <span class="shrink-0 text-meta text-meta sm:w-28 sm:text-right">
+                {p.data.year}
+                <span class="sm:block"> {kindLabel[p.data.kind]}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
     </ul>
-  </section>
-  <Contact />
+  </ManSection>
 </Layout>

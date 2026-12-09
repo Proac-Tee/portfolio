@@ -1,7 +1,7 @@
 # babatundetaiwo.com
 
-My portfolio, v3 "circuit board". Astro 7, Tailwind 4, and Keystatic as the CMS.
-The design lives in Paper: file "Babatunde Taiwo – portfolio", page "v3 – Circuit board".
+My portfolio, v5 "man page": a minimal, writing-first site, set like a Unix manual page. Astro 7, Tailwind 4, Markdoc and Keystatic, hosted on Cloudflare.
+The design lives in Paper: file "Babatunde Taiwo – portfolio", page "v5 – Man page".
 
 ## Run it
 
@@ -12,49 +12,61 @@ pnpm dev
 
 Site: http://localhost:4321 · Editor: http://localhost:4321/keystatic
 
+`pnpm check` type-checks the site. `pnpm build` writes it to `dist/`.
+
 ## Edit content
 
-Everything you can see is edited in Keystatic. You never need to touch the code.
+Everything you can see is edited in Keystatic.
 
 | In Keystatic | What it changes |
 |---|---|
-| **Site settings** | Name, intro, availability light, email and links, CV file, home test points, About, contact headline |
-| **Projects** | One entry per project. Each gets a page at `/work/<slug>`. "Show on home page" puts it in the home list. "Order" sets U1, U2… |
-| **Roles** | The career trace on the home page. Order oldest first. Tick "Current role" for the lit via. |
-| **Posts** | The blog at `/writing`. Write in the editor (headings, links, images, code). New posts start as drafts: drafts show only while you run the site locally, so untick *Draft* to publish. The three newest posts appear on the home page. |
+| **Site** | Name, tagline, the home statement, description, what you're learning, the BUGS note, email and links, CV, About, contact page |
+| **Now** | The `/now` page. Change the date when you update it. |
+| **Posts** | The blog at `/writing`. New posts start as drafts: drafts show only while you run the site locally, so untick *Draft* to publish. Pick a series and a number to make a post an episode. |
+| **Series** | A series of posts, such as *Go from zero* at `/go`. List the planned episodes by number and title. An episode links once a published post has that number. |
+| **Projects** | One entry per project, each with a page at `/work/<slug>`. "Show on home page" puts it in the home list. |
+| **Roles** | The HISTORY section on About. |
 
 Every section of a project page is optional. Leave a section empty and it doesn't appear.
 
-**Schematics** are drawn per project as SVG. Copy `public/images/schematics/pdf2qa.svg`, keep the class names (`box`, `core`, `main`, `side`, `trace`…) so it picks up the site colours and animates, then upload it in the project's "Schematic" field.
+**Code in posts:** use a fenced block with a language (` ```go `). Shell blocks (`sh`, `bash`, `console`) show as a terminal: lines that start with `$ ` get the orange prompt, and the rest reads as output.
+
+**Schematics** are SVGs in `public/images/schematics/`. Keep the class names (`box`, `core`, `main`, `side`, `trace`…) so they pick up the site colours.
 
 **CV:** remove your phone number before uploading the PDF.
 
+Content is saved in `src/content/` (YAML and Markdoc). Images go to `public/images/`.
+
 ## Contact form
 
-`/contact` sends messages to your inbox through [Resend](https://resend.com). Copy `.env.example` to `.env` and set `RESEND_API_KEY` (and on your host's environment when you deploy). To send from your own address, verify `babatundetaiwo.com` in Resend and set `CONTACT_FROM`. Until a key is set, the form says it isn't connected and points visitors to your email. The page heading and intro are in Site settings.
+`/contact` sends messages through [Resend](https://resend.com). Copy `.env.example` to `.env` and set `RESEND_API_KEY`. To send from your own address, verify `babatundetaiwo.com` in Resend and set `CONTACT_FROM`. Until a key is set, the form points visitors to your email.
 
-Content is saved as YAML in `src/content/`. Images go to `public/images/`.
+## Deploy to Cloudflare
+
+Every page is prerendered except `/contact` and `/keystatic`, which run as a Cloudflare Worker (`@astrojs/cloudflare`).
+
+1. In Cloudflare, create a Workers project from this GitHub repo. Build command `pnpm build`.
+2. Add the secrets `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` to the Worker. The site reads them through `astro:env`, so they work on Cloudflare and locally.
+3. Point `babatundetaiwo.com` at the Worker.
+
+`/rss.xml` and `/sitemap-index.xml` are built with the site.
 
 ## Edit from anywhere (GitHub mode)
 
 Local mode writes files on your machine. To edit the live site from a browser:
 
-1. Push this repo to GitHub.
-2. In `keystatic.config.ts`, set `storage: { kind: 'github', repo: 'Proac-Tee/<repo>' }`.
-3. Deploy, open `/keystatic` on the live site, and follow the prompt to create the Keystatic GitHub app. It adds `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET` and `KEYSTATIC_SECRET` to your host's environment.
+1. In `keystatic.config.ts`, set `storage: { kind: 'github', repo: 'Proac-Tee/portfolio' }`.
+2. Deploy, open `/keystatic` on the live site, and follow the prompt to create the Keystatic GitHub app. Add `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET` and `KEYSTATIC_SECRET` to the Worker.
 
-Each save becomes a commit, and the host rebuilds the site.
-
-## Deploy
-
-Pages are prerendered. Only `/keystatic` runs on the server, so the site needs an adapter. It uses `@astrojs/node` for now; swap it in `astro.config.mjs` for the host's adapter (`@astrojs/cloudflare`, `@astrojs/vercel` or `@astrojs/netlify`).
+Each save becomes a commit, and Cloudflare rebuilds the site.
 
 ## Code map
 
-- `keystatic.config.ts`: the CMS schema
-- `src/lib/content.ts`: reads content for pages
-- `src/styles/global.css`: tokens (`mask`, `raised`, `copper`, `trace`, `silk`, `silk-dim`, `gold`) and utilities (`page`, `display`, `label`, `link`, `link-gold`, `led`, `btn`, `prose-board`)
-- `src/components/BoardTraces.astro`: routes the hero traces to the test-point pads at any screen size
-- `src/scripts/motion.ts`: GSAP motion ("the board powers on"), ScrollSmoother on mouse/trackpad only, all of it off under `prefers-reduced-motion`
-- `src/pages/writing/`: blog index and posts (Markdoc, rendered from Keystatic)
-- `src/pages/contact.astro` + `src/actions/index.ts`: contact form (Astro Action → Resend), works without JavaScript
+- `keystatic.config.ts`: the editor's schema
+- `src/content.config.ts`: the same content as Astro collections, which the pages read
+- `src/lib/content.ts`: posts, series, projects and roles for pages, plus date helpers
+- `src/lib/highlight.ts` + `src/components/CodeBlock.astro`: Shiki with the site's own theme, wired to Markdoc in `markdoc.config.mjs`
+- `src/styles/global.css`: tokens (`paper`, `code`, `rule`, `meta`, `body`, `ink`, `cursor`), the 200px name lane (`man`, `man-name`), `prose` and `code`
+- `src/components/ManSection.astro`: one man page section (NAME, DESCRIPTION…)
+- `src/pages/`: home, `go/`, `writing/`, `work/`, `about`, `now`, `contact`, `rss.xml`, `404`
+- `src/actions/index.ts`: contact form (Astro Action → Resend), works without JavaScript

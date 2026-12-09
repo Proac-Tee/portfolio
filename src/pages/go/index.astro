@@ -1,0 +1,62 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ManSection from '../../components/ManSection.astro';
+import EpisodeRow from '../../components/EpisodeRow.astro';
+import { getSeries } from '../../lib/content';
+
+const series = await getSeries('go-from-zero');
+if (!series) throw new Error('Missing src/content/series/go-from-zero.yaml');
+---
+
+<Layout title={series.title} description={series.description} active="go">
+  <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
+    <p class="text-small text-body md:text-body">{series.id} — a series by babatunde taiwo</p>
+    <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
+      {series.statement}<span class="cursor" aria-hidden="true"></span>
+    </h1>
+  </ManSection>
+
+  <ManSection name="DESCRIPTION" id="description">
+    <p class="text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]">{series.description}</p>
+    <div class="flex flex-col gap-2.5 pt-6">
+      <div class="flex gap-1" role="img" aria-label={`${series.published} of ${series.total} posts published`}>
+        {series.episodes.map((e) => <span class:list={['h-1.5 flex-1', e.post ? 'bg-cursor' : 'bg-rule']} />)}
+      </div>
+      <p class="text-meta text-meta">
+        {series.published} of {series.total} published{series.cadence && ` · ${series.cadence}`}
+      </p>
+    </div>
+  </ManSection>
+
+  <ManSection name="CONTENTS" id="contents">
+    <div class="flex flex-col gap-10">
+      {
+        series.parts.map((part, i) => (
+          <div>
+            <h3 class="pb-2.5 text-meta text-meta md:text-small md:leading-[1.875rem]">
+              Part {i + 1} · {part.name}
+            </h3>
+            <ol>
+              {part.episodes.map((episode) => <EpisodeRow episode={episode} />)}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+  </ManSection>
+
+  {
+    series.resources.length > 0 && (
+      <ManSection name="SEE ALSO" id="see-also">
+        <ul class="flex flex-col gap-1 text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]">
+          {series.resources.map((r) => (
+            <li>
+              <a href={r.url} class="link">{r.label}</a>
+              <span class="text-meta"> · {r.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+            </li>
+          ))}
+        </ul>
+      </ManSection>
+    )
+  }
+</Layout>

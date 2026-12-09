@@ -1,15 +1,16 @@
 ---
+// Like the footer of a printed man page: place, date, page name.
 interface Props {
-  name: string;
+  location: string;
 }
-const { name } = Astro.props;
-const year = new Date().getFullYear();
+const { location } = Astro.props;
+const month = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 ---
 
-<footer class="bg-raised">
-  <div class="page flex flex-col gap-2 py-7 text-[0.9375rem] text-silk-dim md:flex-row md:items-center md:justify-between md:py-8">
-    <span>© {year} {name}</span>
-    <span>Designed in Paper, built with Astro</span>
-    <span>Made in Lagos and London</span>
+<footer class="page pb-10 pt-24 md:pb-12 md:pt-32">
+  <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-rule pt-4 text-meta text-meta">
+    <span>{location.replace(/^([^,·]+),[^·]*/, '$1 ')}</span>
+    <span class="hidden sm:inline">{month}</span>
+    <span>babatunde(1)</span>
   </div>
 </footer>

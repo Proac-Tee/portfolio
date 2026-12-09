@@ -1,0 +1,17 @@
+---
+// One man page section: its name in the left lane, the content beside it.
+interface Props {
+  name: string;
+  id?: string;
+  class?: string;
+}
+const { name, id, class: className } = Astro.props;
+const headingId = id ? `${id}-name` : undefined;
+---
+
+<section id={id} aria-labelledby={headingId} class:list={['page man pt-14 md:pt-18', className]}>
+  <h2 id={headingId} class="man-name">{name}</h2>
+  <div class="min-w-0">
+    <slot />
+  </div>
+</section>

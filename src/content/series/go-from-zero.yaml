@@ -1,0 +1,47 @@
+title: Go from zero
+statement: Learning Go from scratch, one week and one post at a time.
+description: >-
+  I’ve shipped production systems for six years, but I’m writing Go as a
+  beginner. Each post covers one idea, the code I wrote to learn it, and the
+  mistake I made first.
+cadence: a new post every Monday
+parts:
+  - name: The basics
+    episodes:
+      - number: 1
+        title: Why I’m starting Go from zero
+      - number: 2
+        title: Installing Go, and what go mod init actually does
+      - number: 3
+        title: Errors are values
+      - number: 4
+        title: Slices aren’t arrays
+  - name: Types
+    episodes:
+      - number: 5
+        title: Structs and methods
+      - number: 6
+        title: Interfaces, without the ceremony
+      - number: 7
+        title: Generics, and when not to use them
+  - name: Concurrency
+    episodes:
+      - number: 8
+        title: Goroutines are cheap. Leaks aren’t.
+      - number: 9
+        title: Channels and select
+      - number: 10
+        title: context.Context, and cancelling work
+  - name: Shipping it
+    episodes:
+      - number: 11
+        title: Table-driven tests
+      - number: 12
+        title: Building a small HTTP API, start to finish
+resources:
+  - label: A Tour of Go
+    url: https://go.dev/tour/
+  - label: Effective Go
+    url: https://go.dev/doc/effective_go
+  - label: The Go spec
+    url: https://go.dev/ref/spec

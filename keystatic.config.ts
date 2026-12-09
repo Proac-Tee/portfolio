@@ -21,16 +21,27 @@ const testPoint = fields.object(
 export default config({
   storage: { kind: 'local' },
   ui: {
-    brand: { name: 'BT-01' },
+    brand: { name: 'babatunde(1)' },
     navigation: {
-      Site: ['site'],
+      Site: ['site', 'now'],
+      Writing: ['posts', 'series'],
       Work: ['projects'],
-      Writing: ['posts'],
       Career: ['roles'],
     },
   },
 
   singletons: {
+    now: singleton({
+      label: 'Now page',
+      path: 'src/content/now/',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      schema: {
+        updated: fields.date({ label: 'Last updated', defaultValue: { kind: 'today' } }),
+        content: fields.markdoc({ label: 'What I’m doing now' }),
+      },
+    }),
+
     site: singleton({
       label: 'Site settings',
       path: 'src/content/site/',
@@ -41,8 +52,27 @@ export default config({
         location: fields.text({ label: 'Location line', description: 'Shown top right of the hero' }),
         available: fields.checkbox({ label: 'Open to new work', defaultValue: true }),
         availableText: fields.text({ label: 'Availability text', defaultValue: 'Open to new work' }),
-        lead: fields.text({ label: 'Intro (large)', multiline: true }),
-        intro: fields.text({ label: 'Intro (small)', multiline: true }),
+        tagline: fields.text({
+          label: 'Tagline',
+          description: 'Follows your name in the NAME line, e.g. "software engineer in London"',
+        }),
+        statement: fields.text({
+          label: 'Statement',
+          description: 'The one large sentence on the home page. A blinking cursor follows it.',
+          multiline: true,
+        }),
+        lead: fields.text({ label: 'Summary for search engines and link previews', multiline: true }),
+        intro: fields.text({ label: 'Description', description: 'First paragraph under DESCRIPTION', multiline: true }),
+        learning: fields.text({
+          label: 'What I’m learning',
+          description: 'Second paragraph under DESCRIPTION',
+          multiline: true,
+        }),
+        bugs: fields.text({
+          label: 'Bugs',
+          description: 'The BUGS section. Your email is added after it.',
+          multiline: true,
+        }),
         email: fields.text({ label: 'Email' }),
         linkedin: fields.url({ label: 'LinkedIn URL' }),
         github: fields.url({ label: 'GitHub URL' }),
@@ -86,7 +116,7 @@ export default config({
       columns: ['name', 'year'],
       schema: {
         name: fields.slug({ name: { label: 'Name' } }),
-        order: fields.integer({ label: 'Order', description: '1 is first. Sets the U1, U2… label.', defaultValue: 10 }),
+        order: fields.integer({ label: 'Order', description: '1 is first.', defaultValue: 10 }),
         featured: fields.checkbox({ label: 'Show on home page', defaultValue: true }),
         kind: fields.select({
           label: 'Kind',
@@ -165,6 +195,15 @@ export default config({
         summary: fields.text({ label: 'Summary', description: 'One or two sentences for lists and search results.', multiline: true }),
         draft: fields.checkbox({ label: 'Draft', description: 'Drafts show only while you run the site locally.', defaultValue: true }),
         tags: fields.array(fields.text({ label: 'Tag' }), { label: 'Tags', itemLabel: (t) => t.value }),
+        series: fields.relationship({
+          label: 'Series',
+          description: 'Leave empty for a standalone post',
+          collection: 'series',
+        }),
+        seriesNumber: fields.integer({
+          label: 'Number in series',
+          description: 'Matches the planned episode number in the series, e.g. 2',
+        }),
         cover: image('Cover image (optional)', 'posts'),
         coverAlt: fields.text({ label: 'Cover description (alt text)' }),
         content: fields.markdoc({
@@ -173,6 +212,36 @@ export default config({
             image: { directory: 'public/images/posts', publicPath: '/images/posts/' },
           },
         }),
+      },
+    }),
+
+    series: collection({
+      label: 'Series',
+      slugField: 'title',
+      path: 'src/content/series/*',
+      format: { data: 'yaml' },
+      schema: {
+        title: fields.slug({ name: { label: 'Title' } }),
+        statement: fields.text({ label: 'Statement', description: 'The large sentence at the top of the series page', multiline: true }),
+        description: fields.text({ label: 'Description', multiline: true }),
+        cadence: fields.text({ label: 'Cadence', description: 'Shown under the progress bar, e.g. "a new post every Monday"' }),
+        parts: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Part name' }),
+            episodes: fields.array(
+              fields.object({
+                number: fields.integer({ label: 'Number' }),
+                title: fields.text({ label: 'Planned title', description: 'The published post’s own title replaces this' }),
+              }),
+              { label: 'Episodes', itemLabel: (e) => `${e.fields.number.value ?? ''} ${e.fields.title.value}` },
+            ),
+          }),
+          { label: 'Parts', itemLabel: (p) => p.fields.name.value },
+        ),
+        resources: fields.array(
+          fields.object({ label: fields.text({ label: 'Label' }), url: fields.url({ label: 'URL' }) }),
+          { label: 'See also', itemLabel: (r) => r.fields.label.value },
+        ),
       },
     }),
 

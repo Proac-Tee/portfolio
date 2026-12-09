@@ -1,0 +1,5 @@
+allowBuilds:
+  # Checks and links its platform binary (the Cloudflare adapter's bundler).
+  esbuild: true
+  # Cloudflare's runtime for the adapter's local preview: checks its platform binary.
+  workerd: true

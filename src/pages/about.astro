@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ManSection from '../components/ManSection.astro';
+import { getSite, getRoles } from '../lib/content';
+
+const site = await getSite();
+const roles = await getRoles();
+const prose = 'text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]';
+---
+
+<Layout title="About" description={site.aboutHeadline ?? site.lead} active="about">
+  <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
+    <p class="text-small text-body md:text-body">{site.fullName.toLowerCase()} — {site.tagline}</p>
+    {
+      site.aboutHeadline && (
+        <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
+          {site.aboutHeadline}
+          <span class="cursor" aria-hidden="true" />
+        </h1>
+      )
+    }
+  </ManSection>
+
+  <ManSection name="DESCRIPTION" id="description">
+    <div class:list={['flex flex-col gap-5', prose]}>
+      <p>{site.intro}</p>
+      {site.aboutBody && <p>{site.aboutBody}</p>}
+      {site.available && site.availableText && <p class="text-ink">{site.availableText}.</p>}
+    </div>
+  </ManSection>
+
+  {
+    site.testPoints.length > 0 && (
+      <ManSection name="EXIT STATUS" id="results">
+        <ul class="flex flex-col gap-4">
+          {site.testPoints.map((t) => (
+            <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline">
+              <span class="shrink-0 text-heading font-bold text-ink sm:w-36">{t.value}</span>
+              <span class:list={['min-w-0', prose]}>{t.label}</span>
+            </li>
+          ))}
+        </ul>
+      </ManSection>
+    )
+  }
+
+  <ManSection name="HISTORY" id="history">
+    <ol>
+      {
+        roles.map((r) => (
+          <li class="flex flex-col gap-0.5 border-t border-rule py-3.5 sm:flex-row sm:items-baseline">
+            <span class:list={['shrink-0 text-meta sm:w-28', r.data.current ? 'text-cursor' : 'text-meta']}>{r.data.start}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-small font-bold text-ink md:text-body md:leading-7">{r.data.company}</span>
+              <span class="block text-small leading-[1.625rem] text-body">{r.data.summary}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </ManSection>
+
+  {
+    site.memberships.length > 0 && (
+      <ManSection name="MEMBERSHIPS" id="memberships">
+        <p class:list={['text-ink', prose]}>{site.memberships.join(', ')}</p>
+      </ManSection>
+    )
+  }
+
+  <ManSection name="SEE ALSO" id="see-also">
+    <p class:list={['text-ink', prose]}>
+      <a href="/contact" class="link">contact(1)</a>
+      {site.github && <>, <a href={site.github} class="link" rel="me">github(1)</a></>}
+      {site.linkedin && <>, <a href={site.linkedin} class="link" rel="me">linkedin(1)</a></>}
+      {site.cv && <>, <a href={site.cv} class="link">cv.pdf</a></>}
+    </p>
+  </ManSection>
+</Layout>
