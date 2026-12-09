@@ -51,6 +51,14 @@ Every page is prerendered except `/contact` and `/keystatic`, which run as a Clo
 
 `/rss.xml` and `/sitemap-index.xml` are built with the site.
 
+## Search engines
+
+- Every page has a title, a description, one canonical URL (no trailing slash) and a social card. The default card is `public/og.png`, designed in Paper ("Social card – default"). A post with a cover image uses the cover instead.
+- Structured data (schema.org) in `src/lib/seo.ts`: you as a Person on every page, the site on home, a ProfilePage on About, and a BlogPosting with breadcrumbs on each post.
+- `/sitemap-index.xml`, `/robots.txt` and `/rss.xml` are built with the site. Drafts never reach them.
+- When you change a published post, set its *Updated* date in Keystatic. Search engines read it.
+- The `workers.dev` address answers with `noindex`, so only the real domain gets indexed. Nothing to undo when you add the domain.
+
 ## Edit from anywhere (GitHub mode)
 
 Local mode writes files on your machine. To edit the live site from a browser:

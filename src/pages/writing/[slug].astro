@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { getPosts, getSeries, longDate, isoDate, readingTime, pad, type Post, type Episode } from '../../lib/content';
+import { blogPosting, breadcrumbs } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -26,9 +27,32 @@ const series = d.series ? await getSeries(d.series) : undefined;
 const index = series && d.seriesNumber != null ? series.episodes.findIndex((e) => e.number === d.seriesNumber) : -1;
 const prevEp: Episode | undefined = index > 0 ? series?.episodes[index - 1] : undefined;
 const nextEp: Episode | undefined = index >= 0 ? series?.episodes[index + 1] : undefined;
+
+const url = new URL(`/writing/${post.id}`, Astro.site).href;
+const schema = [
+  blogPosting(post, url, Astro.site, series?.title),
+  breadcrumbs(
+    [
+      { name: 'Home', path: '/' },
+      series?.id === 'go-from-zero' ? { name: series.title, path: '/go' } : { name: 'Writing', path: '/writing' },
+      { name: d.title, path: `/writing/${post.id}` },
+    ],
+    Astro.site,
+  ),
+];
 ---
 
-<Layout title={d.title} description={d.summary} active={series?.id === 'go-from-zero' ? 'go' : 'writing'} type="article">
+<Layout
+  title={d.title}
+  description={d.summary}
+  active={series?.id === 'go-from-zero' ? 'go' : 'writing'}
+  type="article"
+  image={d.cover}
+  imageAlt={d.coverAlt}
+  published={d.date}
+  modified={d.updated ?? undefined}
+  schema={schema}
+>
   <article>
     <header class="page man pt-16 md:pt-24">
       <div class="flex gap-3 text-meta leading-6 md:flex-col md:gap-0 md:text-small">

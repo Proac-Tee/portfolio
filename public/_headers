@@ -1,0 +1,4 @@
+# The workers.dev address is a preview: keep it out of search results.
+# Only the real domain gets indexed.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

@@ -192,6 +192,7 @@ export default config({
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
         date: fields.date({ label: 'Published', defaultValue: { kind: 'today' } }),
+        updated: fields.date({ label: 'Updated', description: 'Set this when you change a published post. Search engines read it.' }),
         summary: fields.text({ label: 'Summary', description: 'One or two sentences for lists and search results.', multiline: true }),
         draft: fields.checkbox({ label: 'Draft', description: 'Drafts show only while you run the site locally.', defaultValue: true }),
         tags: fields.array(fields.text({ label: 'Tag' }), { label: 'Tags', itemLabel: (t) => t.value }),

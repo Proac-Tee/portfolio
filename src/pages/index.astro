@@ -4,6 +4,7 @@ import ManSection from '../components/ManSection.astro';
 import EpisodeRow from '../components/EpisodeRow.astro';
 import PostRow from '../components/PostRow.astro';
 import { getSite, getPosts, getSeries, getProjects } from '../lib/content';
+import { website } from '../lib/seo';
 
 const site = await getSite();
 const posts = (await getPosts()).slice(0, 5);
@@ -15,7 +16,7 @@ const firstPlanned = go ? go.episodes.findIndex((e) => !e.post) : -1;
 const shown = go ? go.episodes.slice(0, Math.max(3, (firstPlanned === -1 ? go.total : firstPlanned) + 3)) : [];
 ---
 
-<Layout>
+<Layout schema={[website(site, Astro.site)]}>
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">{site.firstName.toLowerCase()} {site.lastName.toLowerCase()} — {site.tagline}</p>
     <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
