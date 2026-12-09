@@ -1,8 +1,15 @@
 import { config, collection, singleton, fields } from '@keystatic/core';
 
 // Everything on the site is edited here, at /keystatic.
-// `local` writes to the files in this repo while you run `pnpm dev`.
-// Switch to `github` (see README) to edit the live site from a browser.
+// On the live site, saves are commits to Proac-Tee/portfolio (GitHub mode),
+// and Cloudflare rebuilds the site. While you run `pnpm dev`, saves write the
+// files in this repo instead; set PUBLIC_KEYSTATIC_STORAGE=github to try
+// GitHub mode locally. Setup is in the README.
+const storage =
+  import.meta.env.PROD || import.meta.env.PUBLIC_KEYSTATIC_STORAGE === 'github'
+    ? ({ kind: 'github', repo: { owner: 'Proac-Tee', name: 'portfolio' } } as const)
+    : ({ kind: 'local' } as const);
+
 const image = (label: string, directory: string) =>
   fields.image({
     label,
@@ -19,7 +26,7 @@ const testPoint = fields.object(
 );
 
 export default config({
-  storage: { kind: 'local' },
+  storage,
   ui: {
     brand: { name: 'babatunde(1)' },
     navigation: {

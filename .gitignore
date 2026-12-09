@@ -12,6 +12,7 @@ dist/
 .wrangler/
 .env
 .env.*
+!.env.example
 .DS_Store
 
 # Taste-skill inspector output
