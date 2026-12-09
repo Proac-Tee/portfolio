@@ -1,0 +1,53 @@
+name: GetGbam
+order: 0
+featured: true
+kind: product
+year: 2026–now
+summary: Book a professional in Nigeria and pay half up front to hold the time. Now booking in Lagos.
+stack:
+  - Go
+  - PostgreSQL
+  - PostGIS
+  - React
+  - Astro
+  - Paystack
+  - Cloudflare
+role: Founder and CEO
+company: Coniungo Labs
+links:
+  - label: getgbam.com
+    url: https://getgbam.com
+  - label: coniungolabs.com
+    url: https://coniungolabs.com
+results: []
+problemHeading: ''
+problemLead: >-
+  Booking a stylist in Lagos often means calling round, then a 10am slot that
+  turns into 1pm.
+problemBody: >-
+  Salons and barbers lose time to no-shows, and customers lose time to waiting.
+  GetGbam takes a 50% deposit when you book. The slot is yours, the
+  professional knows you’re coming, and you pay the rest at the appointment.
+buildHeading: What I built
+parts:
+  - title: Bookings that can’t clash
+    body: >-
+      The database itself refuses two bookings for the same time, so a
+      professional is never double booked. Customers only see free slots.
+  - title: Payments that survive failures
+    body: >-
+      Paystack webhooks land in an inbox, events leave through a transactional
+      outbox, and every payment request carries an idempotency key. A retry
+      never charges twice.
+  - title: Search by area
+    body: >-
+      PostGIS finds professionals near you and widens the search when there
+      are too few close by.
+  - title: Three apps, one design system
+    body: >-
+      Customer, business and admin apps in React, a Go API, and a shared
+      component library tested in light and dark.
+schematicHeading: ''
+schematicCaption: ''
+gallery: []
+lessons: []

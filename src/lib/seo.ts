@@ -19,6 +19,12 @@ export function person(site: Site, base: Base) {
       { '@type': 'CollegeOrUniversity', name: 'University of Essex' },
       { '@type': 'CollegeOrUniversity', name: 'Bells University of Technology' },
     ],
+    worksFor: {
+      '@type': 'Organization',
+      name: 'Coniungo Labs',
+      url: 'https://coniungolabs.com',
+      founder: { '@id': personId(base) },
+    },
     sameAs: [site.github, site.linkedin].filter(Boolean),
   };
 }
