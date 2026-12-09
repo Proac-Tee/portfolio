@@ -25,6 +25,8 @@ export default defineConfig({
     }),
   ],
   adapter: cloudflare(),
+  // Nothing uses Astro sessions, so the Worker needs no KV namespace.
+  session: false,
   env: {
     schema: {
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
