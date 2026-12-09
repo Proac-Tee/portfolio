@@ -1,5 +1,6 @@
 import { defineAction, ActionError } from 'astro:actions';
 import { z } from 'astro/zod';
+import { RESEND_API_KEY, CONTACT_TO, CONTACT_FROM } from 'astro:env/server';
 
 // Contact form → email, through Resend's HTTP API (no SDK needed).
 // Needs RESEND_API_KEY. Optional: CONTACT_TO (defaults to the site email)
@@ -34,7 +35,7 @@ export const server = {
     handler: async ({ name, email, topic, message, website }) => {
       if (website) return { sent: true }; // quietly drop bots
 
-      const key = import.meta.env.RESEND_API_KEY;
+      const key = RESEND_API_KEY;
       if (!key) {
         throw new ActionError({
           code: 'SERVICE_UNAVAILABLE',
@@ -42,8 +43,8 @@ export const server = {
         });
       }
 
-      const to = import.meta.env.CONTACT_TO ?? 'dev@babatundetaiwo.com';
-      const from = import.meta.env.CONTACT_FROM ?? 'Portfolio <onboarding@resend.dev>';
+      const to = CONTACT_TO || 'dev@babatundetaiwo.com';
+      const from = CONTACT_FROM || 'Portfolio <onboarding@resend.dev>';
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

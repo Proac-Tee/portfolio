@@ -1,29 +1,43 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PostList from '../../components/PostList.astro';
-import Contact from '../../components/Contact.astro';
+import ManSection from '../../components/ManSection.astro';
+import PostRow from '../../components/PostRow.astro';
 import { getPosts } from '../../lib/content';
 
 const posts = await getPosts();
+// Group by year, newest first, like a changelog.
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 ---
 
-<Layout title="Writing" description="Notes on building systems that cost less and fail less." active="writing">
-  <section aria-labelledby="writing-title" class="page flex flex-col gap-8 pb-20 pt-10 md:gap-14 md:pb-32 md:pt-16">
-    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-12">
-      <h1 id="writing-title" class="display text-[4.5rem] text-silk md:text-[9rem] xl:text-[12rem]" data-hero>Writing</h1>
-      <p class="max-w-[380px] text-lg leading-7 text-silk md:pb-4" data-hero>
-        Notes on building systems that cost less and fail less.
-      </p>
-    </div>
-    {
-      posts.length > 0 ? (
-        <PostList posts={posts} />
-      ) : (
-        <p class="max-w-[560px] bg-raised px-6 py-8 text-lg leading-7 text-silk">
-          The first post is on its way. In the meantime, the <a href="/work" class="link-gold">project write-ups</a> go into the detail.
+<Layout title="Writing" description="Everything I've written: Go from zero, and notes on systems that cost less and fail less." active="writing">
+  <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
+    <p class="text-small text-body md:text-body">writing — everything I’ve published, newest first</p>
+    <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
+      Writing<span class="cursor" aria-hidden="true"></span>
+    </h1>
+  </ManSection>
+
+  {
+    posts.length === 0 ? (
+      <ManSection name="POSTS">
+        <p class="text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]">
+          The first post is on its way. Until then, see the <a href="/go" class="link">Go from zero</a> plan.
         </p>
-      )
-    }
-  </section>
-  <Contact />
+      </ManSection>
+    ) : (
+      years.map((year) => (
+        <ManSection name={String(year)}>
+          <ul class="flex flex-col gap-1">
+            {posts.filter((p) => p.data.date.getUTCFullYear() === year).map((post) => <PostRow post={post} />)}
+          </ul>
+        </ManSection>
+      ))
+    )
+  }
+
+  <ManSection name="SEE ALSO">
+    <p class="text-small leading-[1.625rem] text-ink md:text-body md:leading-[1.875rem]">
+      <a href="/rss.xml" class="link">rss(5)</a>, <a href="/go" class="link">go-from-zero(7)</a>
+    </p>
+  </ManSection>
 </Layout>

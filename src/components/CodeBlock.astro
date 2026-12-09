@@ -1,0 +1,17 @@
+---
+// Renders Markdoc code fences (see markdoc.config.mjs).
+import { highlight, codeLabel } from '../lib/highlight';
+
+interface Props {
+  content: string;
+  language?: string;
+}
+const { content = '', language } = Astro.props;
+const html = await highlight(content, language);
+const label = codeLabel(language);
+---
+
+<figure class="code">
+  {label && <figcaption class="code-label">{label}</figcaption>}
+  <Fragment set:html={html} />
+</figure>

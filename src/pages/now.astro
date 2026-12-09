@@ -1,0 +1,34 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ManSection from '../components/ManSection.astro';
+import { longDate, isoDate } from '../lib/content';
+
+const now = await getEntry('now', 'index');
+if (!now) throw new Error('Missing src/content/now/index.mdoc');
+const { Content } = await render(now);
+---
+
+<Layout title="Now" description="What I'm working on and learning this month." active="now">
+  <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
+    <p class="text-small text-body md:text-body">now — what I’m doing this month</p>
+    <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
+      Now<span class="cursor" aria-hidden="true"></span>
+    </h1>
+    <p class="pt-4 text-meta text-meta md:text-small">
+      Updated <time datetime={isoDate(now.data.updated)}>{longDate(now.data.updated)}</time>
+    </p>
+  </ManSection>
+
+  <ManSection name="DESCRIPTION" id="description">
+    <div class="prose !block [&>*+*]:mt-6">
+      <Content />
+    </div>
+  </ManSection>
+
+  <ManSection name="SEE ALSO" id="see-also">
+    <p class="text-small leading-[1.625rem] text-ink md:text-body md:leading-[1.875rem]">
+      <a href="https://nownownow.com/about" class="link">nownownow.com</a>, the idea behind this page
+    </p>
+  </ManSection>
+</Layout>

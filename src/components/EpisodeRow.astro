@@ -1,0 +1,29 @@
+---
+// One row of a series: number, title, date. Published rows link to the post;
+// planned rows stay grey until their post is out.
+import { pad, shortDate, isoDate, type Episode } from '../lib/content';
+
+interface Props {
+  episode: Episode;
+}
+const { episode: e } = Astro.props;
+const published = e.status === 'published' && e.post;
+---
+
+<li class="border-t border-rule">
+  {
+    published ? (
+      <a href={`/writing/${e.post!.id}`} class="group flex items-baseline gap-0 py-3.5 text-small md:text-body md:leading-7">
+        <span class="w-10 shrink-0 font-bold text-cursor md:w-14">{pad(e.number)}</span>
+        <span class="min-w-0 flex-1 text-ink group-hover:text-cursor group-hover:underline group-hover:underline-offset-4">{e.title}</span>
+        <time datetime={isoDate(e.post!.data.date)} class="w-20 shrink-0 text-right text-meta text-meta">{shortDate(e.post!.data.date)}</time>
+      </a>
+    ) : (
+      <div class="flex items-baseline py-3.5 text-small text-meta md:text-body md:leading-7">
+        <span class="w-10 shrink-0 md:w-14">{pad(e.number)}</span>
+        <span class="min-w-0 flex-1">{e.title}</span>
+        <span class="w-20 shrink-0 text-right text-meta">{e.status}</span>
+      </div>
+    )
+  }
+</li>

@@ -1,122 +1,100 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import TestPoints from '../components/TestPoints.astro';
-import BoardTraces from '../components/BoardTraces.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import ProjectRow from '../components/ProjectRow.astro';
-import Timeline from '../components/Timeline.astro';
-import Contact from '../components/Contact.astro';
-import Icon from '../components/Icon.astro';
-import PostList from '../components/PostList.astro';
-import { getSite, getProjects, getRoles, getPosts } from '../lib/content';
+import ManSection from '../components/ManSection.astro';
+import EpisodeRow from '../components/EpisodeRow.astro';
+import PostRow from '../components/PostRow.astro';
+import { getSite, getPosts, getSeries, getProjects } from '../lib/content';
 
 const site = await getSite();
-const projects = (await getProjects()).filter((p) => p.featured);
-const roles = await getRoles();
-const posts = (await getPosts()).slice(0, 3);
+const posts = (await getPosts()).slice(0, 5);
+const go = await getSeries('go-from-zero');
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+
+// Show the published episodes plus the next two planned ones.
+const firstPlanned = go ? go.episodes.findIndex((e) => !e.post) : -1;
+const shown = go ? go.episodes.slice(0, Math.max(3, (firstPlanned === -1 ? go.total : firstPlanned) + 3)) : [];
 ---
 
 <Layout>
-  <div class="relative isolate" data-board>
-    <section aria-labelledby="name" data-trace-from class="page relative z-[2] flex flex-col gap-6 pb-[112px] pt-9 md:gap-10 md:pb-[170px] md:pt-[72px]">
-      <div class="order-last flex items-center justify-between md:order-none">
-        {
-          site.available && (
-            <div class="flex items-center gap-3">
-              <span class="led" aria-hidden="true" data-led />
-              <span class="text-[0.9375rem] text-silk">{site.availableText}</span>
-            </div>
-          )
-        }
-        <span class="hidden text-[0.9375rem] text-silk-dim md:block">{site.location}</span>
-      </div>
+  <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
+    <p class="text-small text-body md:text-body">{site.firstName.toLowerCase()} {site.lastName.toLowerCase()} — {site.tagline}</p>
+    <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
+      {site.statement}<span class="cursor" aria-hidden="true"></span>
+    </h1>
+  </ManSection>
 
-      <!-- On wide screens the intro sits beside the surname: the h1 becomes
-           `contents` so its two lines join the grid. -->
-      <div class="flex flex-col gap-6 xl:grid xl:grid-cols-[auto_520px] xl:justify-between xl:gap-x-16 xl:gap-y-0">
-      <h1 id="name" class="display flex flex-col whitespace-nowrap text-[clamp(4.25rem,20.5vw,18.75rem)] leading-[0.84] text-silk xl:contents">
-        <span class="xl:col-span-2" data-name-line>{site.firstName}</span>
-        <span class="xl:col-start-1 xl:row-start-2" data-name-line>{site.lastName}</span>
-        <span class="sr-only">, software engineer</span>
-      </h1>
-
-      <div class="flex flex-col gap-6 md:max-w-[640px] xl:col-start-2 xl:row-start-2 xl:max-w-none xl:gap-7 xl:pt-9">
-        <p class="text-[1.3125rem] leading-[1.9rem] tracking-[-0.01em] text-silk md:text-[1.625rem] md:leading-9" data-hero>
-          {site.lead}
-        </p>
-        <p class="text-base leading-[1.6rem] text-silk-dim md:text-lg md:leading-7" data-hero>{site.intro}</p>
-        <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-base" data-hero>
-          <a href="/contact" class="btn">Say hello</a>
-          {site.linkedin && <a href={site.linkedin} class="link py-2 text-silk" rel="me">LinkedIn</a>}
-          {site.github && <a href={site.github} class="link py-2 text-silk" rel="me">GitHub</a>}
-        </div>
-      </div>
-      </div>
-    </section>
-
-    <TestPoints points={site.testPoints} />
-    <BoardTraces />
-  </div>
-
-  <section id="work" aria-labelledby="work-title" class="page flex flex-col gap-8 pb-16 pt-[72px] md:gap-14 md:pb-[120px] md:pt-32">
-    <SectionHeading title={site.workHeading} id="work-title">
-      {site.workIntro && <p class="max-w-[340px] text-base leading-6 text-silk lg:pb-2 md:text-lg md:leading-7">{site.workIntro}</p>}
-    </SectionHeading>
-    <ul class="flex flex-col">
-      {projects.map((project) => <ProjectRow project={project} />)}
-    </ul>
-    <a href="/work" class="link self-start py-2 text-lg text-silk">All work and write-ups</a>
-  </section>
-
-  <section id="experience" aria-labelledby="experience-title" class="bg-raised">
-    <div class="page flex flex-col gap-9 py-[72px] md:gap-[72px] md:pb-32 md:pt-[120px]">
-      <SectionHeading title={site.careerHeading} id="experience-title">
-        {site.cv && <a href={site.cv} class="link inline-flex items-center gap-2 py-2 text-lg text-silk lg:mb-1">Full CV (PDF) <Icon name="down" /></a>}
-      </SectionHeading>
-      <Timeline roles={roles} />
+  <ManSection name="DESCRIPTION" id="description">
+    <div class="flex flex-col gap-5 text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]">
+      <p>{site.intro}</p>
+      {site.learning && <p>{site.learning}</p>}
     </div>
-  </section>
-
-  <section id="about" aria-labelledby="about-title" class="page flex flex-col gap-7 py-[72px] md:py-32 lg:flex-row lg:items-start lg:gap-24">
-    <div class="flex aspect-[4/5] w-full max-w-[440px] shrink-0 items-center justify-center bg-raised lg:w-[440px]" data-reveal>
-      {
-        site.portrait ? (
-          <img src={site.portrait} alt={`${site.firstName} ${site.lastName}`} class="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <span class="text-[0.9375rem] text-silk-dim">Portrait goes here (Site settings → Portrait)</span>
-        )
-      }
-    </div>
-    <div class="flex flex-1 flex-col gap-7 pt-4 md:gap-8 md:pt-2">
-      <h2 id="about-title" class="display text-[3.25rem] text-silk md:text-[5rem]" data-split>About</h2>
-      <p class="text-balance text-2xl leading-[2.125rem] tracking-[-0.015em] text-silk md:text-[2rem] md:leading-[2.625rem]" data-reveal>
-        {site.aboutHeadline}
-      </p>
-      <p class="max-w-[600px] text-base leading-[1.625rem] text-silk md:text-lg md:leading-[1.875rem]">{site.aboutBody}</p>
-      {
-        site.memberships.length > 0 && (
-          <ul class="flex flex-wrap gap-2 pt-2 md:gap-3" aria-label="Memberships">
-            {site.memberships.map((m) => (
-              <li class="rounded bg-raised px-3.5 py-2 text-[0.9375rem] text-silk">{m}</li>
-            ))}
-          </ul>
-        )
-      }
-    </div>
-  </section>
+  </ManSection>
 
   {
-    posts.length > 0 && (
-      <section id="writing" aria-labelledby="writing-title" class="bg-raised">
-        <div class="page flex flex-col gap-8 py-[72px] md:gap-14 md:py-32">
-          <SectionHeading title="Writing" id="writing-title">
-            <a href="/writing" class="link self-start py-2 text-lg text-silk lg:mb-1">All posts</a>
-          </SectionHeading>
-          <PostList posts={posts} />
+    go && (
+      <ManSection name="GO FROM ZERO" id="go">
+        <div class="flex items-baseline justify-between pb-3 text-meta text-meta md:text-small md:leading-[1.875rem]">
+          <span>A series. Read it in order.</span>
+          <span>
+            {go.published} of {go.total} published
+          </span>
         </div>
-      </section>
+        <ol>
+          {shown.map((episode) => <EpisodeRow episode={episode} />)}
+        </ol>
+        <a href="/go" class="link-accent inline-block pt-4 text-small">The whole series →</a>
+      </ManSection>
     )
   }
 
-  <Contact />
+  <ManSection name="WRITING" id="writing">
+    {
+      posts.length > 0 ? (
+        <>
+          <ul class="flex flex-col gap-1">{posts.map((post) => <PostRow post={post} />)}</ul>
+          <a href="/writing" class="link-accent inline-block pt-4 text-small">All writing →</a>
+        </>
+      ) : (
+        <p class="text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]">The first post is on its way.</p>
+      )
+    }
+  </ManSection>
+
+  <ManSection name="WORK" id="work">
+    <ul class="flex flex-col gap-4 text-small">
+      {
+        projects.map((p) => (
+          <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline">
+            <a href={`/work/${p.id}`} class="shrink-0 font-bold text-ink hover:text-cursor hover:underline hover:underline-offset-4 sm:w-48 sm:pr-4">
+              {p.data.name}
+            </a>
+            <span class="min-w-0 flex-1 text-body">{p.data.summary}</span>
+            <span class="hidden shrink-0 text-right text-meta text-meta sm:block sm:w-24">{p.data.year}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <a href="/work" class="link-accent inline-block pt-5 text-small">All work →</a>
+  </ManSection>
+
+  {
+    site.bugs && (
+      <ManSection name="BUGS" id="bugs">
+        <p class="text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]">
+          {site.bugs}{' '}
+          <a href={`mailto:${site.email}`} class="link">
+            {site.email}
+          </a>
+        </p>
+      </ManSection>
+    )
+  }
+
+  <ManSection name="SEE ALSO" id="see-also">
+    <p class="text-small leading-[1.625rem] text-ink md:text-body md:leading-[1.875rem]">
+      {site.github && <><a href={site.github} class="link" rel="me">github(1)</a>, </>}
+      {site.linkedin && <><a href={site.linkedin} class="link" rel="me">linkedin(1)</a>, </>}
+      <a href="/rss.xml" class="link">rss(5)</a>, <a href="/now" class="link">now(7)</a>, <a href="/contact" class="link">contact(1)</a>
+    </p>
+  </ManSection>
 </Layout>

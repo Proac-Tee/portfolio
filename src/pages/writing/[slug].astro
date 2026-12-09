@@ -1,75 +1,123 @@
 ---
-import Markdoc from '@markdoc/markdoc';
+import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import Icon from '../../components/Icon.astro';
-import Contact from '../../components/Contact.astro';
-import { getPosts, formatDate, readingTime, type Post } from '../../lib/content';
+import { getPosts, getSeries, longDate, isoDate, readingTime, pad, type Post, type Episode } from '../../lib/content';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post, i) => ({
-    params: { slug: post.slug },
-    props: { post, newer: posts[i - 1] ?? null, older: posts[i + 1] ?? null },
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
   }));
 }
 
 interface Props {
   post: Post;
-  newer: Post | null;
-  older: Post | null;
+  newer: Post | undefined;
+  older: Post | undefined;
 }
 const { post, newer, older } = Astro.props;
-const { node } = await post.content();
-const html = Markdoc.renderers.html(Markdoc.transform(node));
-const minutes = readingTime(html.replace(/<[^>]+>/g, ' '));
+const { Content } = await render(post);
+const minutes = readingTime(post.body);
+const d = post.data;
+
+// Series posts link to their neighbours in the series, not by date.
+const series = d.series ? await getSeries(d.series) : undefined;
+const index = series && d.seriesNumber != null ? series.episodes.findIndex((e) => e.number === d.seriesNumber) : -1;
+const prevEp: Episode | undefined = index > 0 ? series?.episodes[index - 1] : undefined;
+const nextEp: Episode | undefined = index >= 0 ? series?.episodes[index + 1] : undefined;
 ---
 
-<Layout title={post.title} description={post.summary} active="writing">
-  <article class="page pb-20 pt-6 md:pb-32 md:pt-8">
-    <a href="/writing" class="link inline-flex items-center gap-2 py-2 text-[0.9375rem] text-silk">
-      <Icon name="left" /> All writing
-    </a>
-
-    <header class="flex max-w-[1000px] flex-col gap-6 pb-12 pt-10 md:gap-8 md:pb-16 md:pt-16">
-      <p class="label text-silk-dim">
-        <time datetime={post.date ?? undefined}>{formatDate(post.date)}</time> · {minutes} min read
-        {post.draft && <span class="ml-2 text-gold">Draft</span>}
-      </p>
-      <h1 class="text-balance text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.03em] text-silk md:text-[4.5rem]" data-hero>
-        {post.title}
-      </h1>
-      {post.summary && <p class="max-w-[680px] text-xl leading-8 text-silk md:text-2xl md:leading-9" data-hero>{post.summary}</p>}
-      {
-        post.tags.length > 0 && (
-          <ul class="flex flex-wrap gap-2" aria-label="Tags">
-            {post.tags.map((t) => <li class="rounded bg-raised px-3 py-1.5 text-[0.9375rem] text-silk">{t}</li>)}
-          </ul>
-        )
-      }
+<Layout title={d.title} description={d.summary} active={series?.id === 'go-from-zero' ? 'go' : 'writing'} type="article">
+  <article>
+    <header class="page man pt-16 md:pt-24">
+      <div class="flex gap-3 text-meta leading-6 md:flex-col md:gap-0 md:text-small">
+        {
+          series ? (
+            <>
+              <a href={series.id === 'go-from-zero' ? '/go' : '/writing'} class="font-bold uppercase text-cursor hover:underline hover:underline-offset-4">
+                {series.title}
+              </a>
+              {d.seriesNumber != null && (
+                <span class="text-meta">
+                  {pad(d.seriesNumber)} of {series.total}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <a href="/writing" class="font-bold text-ink hover:text-cursor">WRITING</a>
+              {d.tags.length > 0 && <span class="text-meta">{d.tags.join(', ').toLowerCase()}</span>}
+            </>
+          )
+        }
+      </div>
+      <div class="flex flex-col gap-4 md:gap-5">
+        <h1 class="text-balance text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:text-statement">{d.title}</h1>
+        <p class="text-meta text-meta md:text-small">
+          <time datetime={isoDate(d.date)}>{longDate(d.date)}</time> · {minutes} min read
+          {d.draft && <span class="text-cursor"> · draft</span>}
+        </p>
+      </div>
     </header>
 
-    {post.cover && <img src={post.cover} alt={post.coverAlt ?? ''} class="mb-14 w-full max-w-[1100px] bg-raised object-cover md:mb-20" />}
+    {d.cover && <img src={d.cover} alt={d.coverAlt ?? ''} class="page mt-14 block" />}
 
-    <div class="prose-board" set:html={html} />
+    <div class="page prose pt-12 md:pt-16">
+      <Content />
+    </div>
 
-    {
-      (newer || older) && (
-        <nav aria-label="More posts" class="mt-20 grid gap-4 md:mt-28 md:grid-cols-2">
-          {older && (
-            <a href={`/writing/${older.slug}`} class="group flex flex-col gap-2 bg-raised p-6 transition-colors hover:bg-copper md:p-8">
-              <span class="flex items-center gap-2 text-[0.9375rem] text-silk-dim"><Icon name="left" /> Older</span>
-              <span class="text-xl font-semibold leading-7 text-silk group-hover:text-gold">{older.title}</span>
-            </a>
-          )}
-          {newer && (
-            <a href={`/writing/${newer.slug}`} class="group flex flex-col items-end gap-2 bg-raised p-6 text-right transition-colors hover:bg-copper md:col-start-2 md:p-8">
-              <span class="flex items-center gap-2 text-[0.9375rem] text-silk-dim">Newer <Icon name="right" /></span>
-              <span class="text-xl font-semibold leading-7 text-silk group-hover:text-gold">{newer.title}</span>
-            </a>
-          )}
-        </nav>
-      )
-    }
+    <nav aria-label={series ? `More in ${series.title}` : 'More posts'} class="page man pt-20 md:pt-24">
+      <h2 class="man-name md:pt-5">{series ? 'SERIES' : 'MORE'}</h2>
+      <div class="grid gap-6 border-t border-rule pt-5 sm:grid-cols-2">
+        {
+          series ? (
+            <>
+              <div>
+                {prevEp?.post && (
+                  <a href={`/writing/${prevEp.post.id}`} class="group flex flex-col gap-1">
+                    <span class="text-meta text-meta">← {pad(prevEp.number)}</span>
+                    <span class="text-small text-ink group-hover:text-cursor md:text-body md:leading-7">{prevEp.title}</span>
+                  </a>
+                )}
+              </div>
+              <div class="sm:text-right">
+                {nextEp &&
+                  (nextEp.post ? (
+                    <a href={`/writing/${nextEp.post.id}`} class="group flex flex-col gap-1 sm:items-end">
+                      <span class="text-meta text-meta">{pad(nextEp.number)} →</span>
+                      <span class="text-small text-ink group-hover:text-cursor md:text-body md:leading-7">{nextEp.title}</span>
+                    </a>
+                  ) : (
+                    <div class="flex flex-col gap-1 sm:items-end">
+                      <span class="text-meta text-meta">{pad(nextEp.number)} · {nextEp.status === 'next' ? 'coming next' : 'coming soon'}</span>
+                      <span class="text-small text-meta md:text-body md:leading-7">{nextEp.title}</span>
+                    </div>
+                  ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                {older && (
+                  <a href={`/writing/${older.id}`} class="group flex flex-col gap-1">
+                    <span class="text-meta text-meta">← older</span>
+                    <span class="text-small text-ink group-hover:text-cursor md:text-body md:leading-7">{older.data.title}</span>
+                  </a>
+                )}
+              </div>
+              <div class="sm:text-right">
+                {newer && (
+                  <a href={`/writing/${newer.id}`} class="group flex flex-col gap-1 sm:items-end">
+                    <span class="text-meta text-meta">newer →</span>
+                    <span class="text-small text-ink group-hover:text-cursor md:text-body md:leading-7">{newer.data.title}</span>
+                  </a>
+                )}
+              </div>
+            </>
+          )
+        }
+      </div>
+    </nav>
   </article>
-  <Contact />
 </Layout>

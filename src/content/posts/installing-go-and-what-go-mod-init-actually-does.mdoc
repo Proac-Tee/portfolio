@@ -1,0 +1,47 @@
+---
+title: Installing Go, and what go mod init actually does
+date: 2026-12-08
+summary: >-
+  Sample post from the v5 design. Replace it with your own: go mod init writes
+  one small file, and Go looks for it in the folder you run commands from.
+draft: true
+tags:
+  - Go
+series: go-from-zero
+seriesNumber: 2
+coverAlt: ''
+---
+This is a **sample** from the v5 design, to show how a post looks. Replace it with your own words. It stays hidden on the live site until you untick *Draft* in Keystatic.
+
+## What it does
+
+I expected `go mod init` to download things, like npm init and a lockfile. It doesn't. It writes one small file, `go.mod`, which names your module and the Go version it expects.
+
+```sh
+$ mkdir hello && cd hello
+$ go mod init github.com/proac-tee/hello
+go: creating new go.mod: module github.com/proac-tee/hello
+```
+
+The module path is how other code will import yours. It only has to match a real repository once you publish.
+
+## hello, world
+
+Every Go file starts by naming its package. A program you can run needs a package called `main` with a function called `main`.
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	// Println adds the newline for you.
+	fmt.Println("hello, world")
+}
+```
+
+## What I got wrong
+
+I ran `go run .` one folder too high and got `go.mod file not found in current directory or any parent directory`. Go looks for go.mod in the folder you're in, then in each folder above it.
+
+> Rule I'm keeping: one folder, one go.mod, and run commands from that folder.
