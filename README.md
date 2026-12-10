@@ -77,8 +77,8 @@ One-time setup:
    ```bash
    PUBLIC_KEYSTATIC_STORAGE=github pnpm dev
    ```
-   Open http://127.0.0.1:4321/keystatic and choose *Create GitHub App*. Install it on `Proac-Tee/portfolio` only. Keystatic writes the four `KEYSTATIC_*` values to `.env` (ignored by git).
-2. On github.com, open the app's settings and add the live callback URL. Add the domain's one later:
+   Open http://127.0.0.1:4321/keystatic/setup. Set *Deployed App URL* to the live address (the `workers.dev` one for now), leave the organization blank, and choose *Create GitHub App*. Install it on `Proac-Tee/portfolio` only. Keystatic creates `.env` (ignored by git) and writes the app's values into it.
+2. On github.com, check the app's callback URL is the live one, and add the domain's later:
    `https://<worker>.workers.dev/api/keystatic/github/oauth/callback`
 3. Copy the three secrets from `.env` to the Worker, and the slug to the build variables (see "Deploy to Cloudflare").
 4. Connect the repo to Cloudflare so each save redeploys.
