@@ -3,17 +3,17 @@ lastName: Taiwo
 location: London, UK · 51.50°N 0.12°W
 available: true
 availableText: Open to new work
-tagline: software engineer in London
+tagline: 'software engineer in the United Kingdom '
 statement: >-
   I build the systems people rely on without thinking about them. Now I’m
   learning Go from zero, in public.
 lead: >-
-  I’m a software engineer in London. I build the systems people rely on
-  without thinking about them, and I make them cheaper to run.
+  I’m a software engineer in the UK. I build the systems people rely on without
+  thinking about them and I make them cheaper to run.
 intro: >-
   Trained as an electrical engineer, so I still think in signals, faults and
-  failure paths. Six years across payments, marketplaces, AI and telecoms. I’m
-  also the founder and CEO of Coniungo Labs, which builds GetGbam.
+  failure paths. Over Six years across payments, marketplaces, AI and telecoms.
+  I’m also the founder and CEO of Coniungo Labs, which builds GetGbam.
 learning: >-
   This winter I’m learning Go properly, from hello, world up. Each week I write
   down what I learned and what I got wrong.
@@ -38,17 +38,16 @@ aboutHeadline: >-
   software so those faults never reach anyone.
 aboutBody: >-
   I like event-driven systems, honest numbers and code a new teammate can read
-  on day one. I hold a BEng in Electrical and Electronics Engineering and an
-  MSc in Computer Engineering from the University of Essex. Away from a
-  keyboard, I play basketball and train at the gym.
+  on day one. I hold a BEng in Electrical and Electronics Engineering and an MSc
+  in Computer Engineering from the University of Essex. Away from a keyboard, I
+  play basketball and train at the gym.
 memberships:
   - IET member
   - BCS member
   - IAENG
   - NSE graduate
 contactPageHeading: Say hello
-contactPageIntro: >-
-  Hiring, a project, or a system that costs too much to run. Tell me about it.
+contactPageIntro: Hiring, a project or a system that costs too much to run. Tell me about it.
 jobTitle: Software engineer
 education:
   - University of Essex
