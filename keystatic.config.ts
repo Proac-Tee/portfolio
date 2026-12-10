@@ -10,6 +10,10 @@ const storage =
     ? ({ kind: 'github', repo: { owner: 'Proac-Tee', name: 'portfolio' } } as const)
     : ({ kind: 'local' } as const);
 
+// In a collection, Keystatic keeps each entry's images in a folder named
+// after the entry: public/images/<directory>/<slug>/<field>.<ext>. A value
+// that points anywhere else loads as empty, and saving the entry then fails
+// (GitHub refuses to delete a file that isn't there).
 const image = (label: string, directory: string) =>
   fields.image({
     label,

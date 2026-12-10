@@ -51,7 +51,7 @@ parts:
       The interface runs on @coniungo/ui, the React library I open-sourced.
       Other teams now build with it too.
 schematicHeading: How a PDF becomes answers
-schematic: /images/schematics/pdf2qa.svg
+schematic: /images/schematics/pdf2qa/schematic.svg
 schematicCaption: >-
   Simplified. Each worker step runs on its own, so a slow page never blocks the
   rest of the document, and a failed step retries without starting over.

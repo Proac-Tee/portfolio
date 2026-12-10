@@ -20,7 +20,7 @@ const { project, next } = Astro.props;
 const p = project.data;
 
 // SVG schematics are inlined so they pick up the page's font and colours.
-const schematics = import.meta.glob<string>('/public/images/schematics/*.svg', { query: '?raw', import: 'default', eager: true });
+const schematics = import.meta.glob<string>('/public/images/schematics/**/*.svg', { query: '?raw', import: 'default', eager: true });
 const schematicSvg = p.schematic?.endsWith('.svg') ? schematics[`/public${p.schematic}`] : undefined;
 
 const synopsis = [
