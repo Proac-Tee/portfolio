@@ -32,9 +32,7 @@ testPoints:
     label: More reliable telecoms sites at Arnergy, with Python fault detection.
   - value: 6+ yrs
     label: Shipping software, from network operations to AI products.
-workHeading: Things I’ve built
-workIntro: Products, a library and two pieces of hardware. Each one has a write-up.
-careerHeading: Where I’ve worked
+workIntro: Products, a library and two pieces of hardware.
 aboutHeadline: >-
   I started in network operations in Lagos, chasing faults. Now I design
   software so those faults never reach anyone.
@@ -48,7 +46,6 @@ memberships:
   - BCS member
   - IAENG
   - NSE graduate
-contactHeadline: Got a system that should cost less?
 contactPageHeading: Say hello
 contactPageIntro: >-
   Hiring, a project, or a system that costs too much to run. Tell me about it.
