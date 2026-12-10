@@ -15,8 +15,9 @@ const items: { id: Section; href: string }[] = [
 ];
 ---
 
-<header class="site-header page pt-5 md:pt-10">
-  <div class="flex flex-col gap-3 border-b border-rule pb-4 text-small min-[560px]:flex-row min-[560px]:items-baseline min-[560px]:justify-between">
+<!-- Sticky: it stays at the top of the window while the page scrolls under it. -->
+<header class="site-header sticky top-0 z-10 bg-paper pt-4 md:pt-6">
+  <div class="page"><div class="flex flex-col gap-2 border-b border-rule pb-3 md:pb-4 text-small min-[560px]:flex-row min-[560px]:items-baseline min-[560px]:justify-between">
     <a href="/" class="font-bold text-ink hover:text-cursor" aria-label="babatunde(1), home">babatunde(1)</a>
     <nav aria-label="Main">
       <ul class="flex flex-wrap gap-x-3 gap-y-1 min-[400px]:gap-x-6 md:gap-x-7">
@@ -26,17 +27,18 @@ const items: { id: Section; href: string }[] = [
               <a
                 href={item.href}
                 class:list={[
-                  'inline-block py-1 transition-colors hover:text-cursor',
-                  item.id === active ? 'text-cursor underline underline-offset-4' : 'text-body',
+                  'relative inline-block py-1 transition-colors hover:text-cursor',
+                  item.id === active ? 'text-cursor' : 'text-body',
                 ]}
                 aria-current={item.id === active ? 'page' : undefined}
               >
                 {item.id}
+                {item.id === active && <span class="nav-mark" aria-hidden="true" />}
               </a>
             </li>
           ))
         }
       </ul>
     </nav>
-  </div>
+  </div></div>
 </header>
