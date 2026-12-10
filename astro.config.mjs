@@ -5,9 +5,15 @@ import markdoc from '@astrojs/markdoc';
 import sitemap from '@astrojs/sitemap';
 import keystatic from '@keystatic/astro';
 import cloudflare from '@astrojs/cloudflare';
+import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
 const site = 'https://www.babatundetaiwo.com';
+
+// `astro dev` runs on Node: Keystatic needs it to save local files and to
+// create its GitHub app (in workerd it can do neither). Builds, previews and
+// deploys use Cloudflare.
+const isDev = process.argv.includes('dev');
 
 // Pages are prerendered. Only /contact (the form) and the Keystatic admin
 // (/keystatic) run on request, on Cloudflare.
@@ -24,7 +30,7 @@ export default defineConfig({
       filter: (page) => !page.includes('/keystatic') && !page.includes('/api/'),
     }),
   ],
-  adapter: cloudflare(),
+  adapter: isDev ? node({ mode: 'standalone' }) : cloudflare(),
   // Nothing uses Astro sessions, so the Worker needs no KV namespace.
   session: false,
   env: {
