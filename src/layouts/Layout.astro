@@ -75,12 +75,13 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
-  <body class="min-h-dvh">
+  <!-- Column layout keeps the footer at the bottom of the window on short pages. -->
+  <body class="flex min-h-dvh flex-col">
     <a href="#main" class="sr-only text-small focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
       Skip to content
     </a>
     <Header active={active} />
-    <main id="main">
+    <main id="main" class="flex-1">
       <slot />
     </main>
     <Footer location={site.location} />

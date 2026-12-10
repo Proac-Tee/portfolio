@@ -12,7 +12,7 @@ const tag = post.data.tags[0]?.toLowerCase();
 <li>
   <a href={`/writing/${post.id}`} class="group flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline">
     <time datetime={isoDate(post.data.date)} class="shrink-0 text-meta text-meta sm:w-30">{isoDate(post.data.date)}</time>
-    <span class="min-w-0 flex-1 text-small text-ink group-hover:text-cursor group-hover:underline group-hover:underline-offset-4 md:text-body md:leading-7">
+    <span class="nudge min-w-0 flex-1 text-small text-ink group-hover:text-cursor group-hover:underline group-hover:underline-offset-4 md:text-body md:leading-7">
       {post.data.title}
       {post.data.draft && <span class="text-meta text-cursor"> draft</span>}
     </span>
