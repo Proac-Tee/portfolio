@@ -263,3 +263,67 @@
     font-family: var(--font-mono);
   }
 }
+
+/* Motion. Quiet, like a terminal: text arrives, nothing bounces or spins.
+   All of it is off when the reader's system asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Page to page: the header and footer stay put while the page beneath
+     them fades across. Browsers without view transitions just load. */
+  @view-transition {
+    navigation: auto;
+  }
+  .site-header {
+    view-transition-name: site-header;
+  }
+  .site-footer {
+    view-transition-name: site-footer;
+  }
+  ::view-transition-old(root) {
+    animation: 120ms ease-in both fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both rise;
+  }
+
+  /* On load, the first section prints in: name, then what follows. */
+  main > section:first-child,
+  main > article > header {
+    animation: 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both rise;
+  }
+  main > section:first-child + section {
+    animation: 480ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms both rise;
+  }
+
+  /* Later sections rise as they scroll into view. Post text doesn't:
+     reading should be still. Where scroll-driven animation isn't
+     supported, sections are simply there. */
+  @supports (animation-timeline: view()) {
+    main > section:not(:first-child, :first-child + section),
+    main > article > nav {
+      animation: linear both rise;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+
+  /* List titles step right on hover, like a selection moving. */
+  .nudge {
+    transition: translate 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .group:hover .nudge,
+  .group:focus-visible .nudge {
+    translate: 0.375rem 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

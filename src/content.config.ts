@@ -29,6 +29,7 @@ const site = defineCollection({
     github: text,
     cv: text,
     testPoints: list(z.object({ value: z.string(), label: z.string() })),
+    workIntro: text,
     aboutHeadline: text,
     aboutBody: text,
     memberships: list(z.string()),

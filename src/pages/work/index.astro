@@ -21,7 +21,7 @@ const schema = [
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">work — things I’ve built</p>
     <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">
-      Products, a library and two pieces of hardware.<span class="cursor" aria-hidden="true"></span>
+      {site.workIntro ?? 'Things I’ve built.'}<span class="cursor" aria-hidden="true"></span>
     </h1>
   </ManSection>
 
@@ -31,7 +31,7 @@ const schema = [
         projects.map((p) => (
           <li class="border-t border-rule">
             <a href={`/work/${p.id}`} class="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-0">
-              <span class="shrink-0 text-small font-bold text-ink group-hover:text-cursor sm:w-52 sm:pr-4 md:text-body">{p.data.name}</span>
+              <span class="nudge shrink-0 text-small font-bold text-ink group-hover:text-cursor sm:w-52 sm:pr-4 md:text-body">{p.data.name}</span>
               <span class="min-w-0 flex-1 text-small text-body md:leading-[1.625rem]">{p.data.summary}</span>
               <span class="shrink-0 text-meta text-meta sm:w-28 sm:text-right">
                 {p.data.year}

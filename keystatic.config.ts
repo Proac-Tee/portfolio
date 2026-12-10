@@ -93,9 +93,11 @@ export default config({
           label: 'Home test points',
           itemLabel: (p) => p.fields.value.value || 'Test point',
         }),
-        workHeading: fields.text({ label: 'Work heading', defaultValue: 'Things I’ve built' }),
-        workIntro: fields.text({ label: 'Work intro', multiline: true }),
-        careerHeading: fields.text({ label: 'Career heading', defaultValue: 'Where I’ve worked' }),
+        workIntro: fields.text({
+          label: 'Work page statement',
+          description: 'The large line at the top of /work.',
+          multiline: true,
+        }),
         portrait: image('Portrait', 'site'),
         aboutHeadline: fields.text({ label: 'About headline', multiline: true }),
         aboutBody: fields.text({ label: 'About body', multiline: true }),
@@ -103,7 +105,6 @@ export default config({
           label: 'Memberships',
           itemLabel: (m) => m.value,
         }),
-        contactHeadline: fields.text({ label: 'Contact headline' }),
         contactPageHeading: fields.text({ label: 'Contact page heading', defaultValue: 'Say hello' }),
         contactPageIntro: fields.text({
           label: 'Contact page intro',
