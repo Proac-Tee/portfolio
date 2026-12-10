@@ -3,12 +3,17 @@ import Layout from '../../layouts/Layout.astro';
 import ManSection from '../../components/ManSection.astro';
 import EpisodeRow from '../../components/EpisodeRow.astro';
 import { getSeries } from '../../lib/content';
+import { breadcrumbs, series as seriesSchema } from '../../lib/seo';
 
 const series = await getSeries('go-from-zero');
 if (!series) throw new Error('Missing src/content/series/go-from-zero.yaml');
+const schema = [
+  seriesSchema(series.title, series.description, '/go', Astro.site),
+  breadcrumbs([{ name: 'Home', path: '/' }, { name: series.title, path: '/go' }], Astro.site),
+];
 ---
 
-<Layout title={series.title} description={series.description} active="go">
+<Layout title={series.title} description={series.description} active="go" schema={schema}>
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">{series.id} — a series by babatunde taiwo</p>
     <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">

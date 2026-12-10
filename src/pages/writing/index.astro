@@ -2,14 +2,20 @@
 import Layout from '../../layouts/Layout.astro';
 import ManSection from '../../components/ManSection.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getPosts } from '../../lib/content';
+import { getPosts, getSite } from '../../lib/content';
+import { blog, breadcrumbs } from '../../lib/seo';
 
 const posts = await getPosts();
+const site = await getSite();
+const schema = [
+  blog(site, posts, Astro.site),
+  breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Writing', path: '/writing' }], Astro.site),
+];
 // Group by year, newest first, like a changelog.
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 ---
 
-<Layout title="Writing" description="Everything I've written: Go from zero, and notes on systems that cost less and fail less." active="writing">
+<Layout title="Writing" description="Everything I've written: Go from zero, and notes on systems that cost less and fail less." active="writing" schema={schema}>
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">writing — everything I’ve published, newest first</p>
     <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">

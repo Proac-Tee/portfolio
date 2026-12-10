@@ -34,6 +34,10 @@ const site = defineCollection({
     memberships: list(z.string()),
     contactPageHeading: z.string().default('Say hello'),
     contactPageIntro: z.string(),
+    portrait: text,
+    jobTitle: z.string().default('Software engineer'),
+    education: list(z.string()),
+    worksFor: list(z.object({ name: z.string(), url: text })),
   }),
 });
 

@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import ManSection from '../../components/ManSection.astro';
 import { getProjects, kindLabel, type Project } from '../../lib/content';
+import { breadcrumbs, project as projectSchema } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -30,10 +31,26 @@ const synopsis = [
   { k: 'stack', v: p.stack.join(', ') },
 ].filter((r) => r.v);
 
+const schema = [
+  projectSchema(project, Astro.site),
+  breadcrumbs(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Work', path: '/work' },
+      { name: p.name, path: `/work/${project.id}` },
+    ],
+    Astro.site,
+  ),
+];
+// Search results show about 155 characters: the summary, then who built it.
+const description = [p.summary, p.role && p.company ? `${p.role}, ${p.company}.` : p.role ? `${p.role}.` : '']
+  .filter(Boolean)
+  .join(' ');
+
 const prose = 'text-small leading-[1.625rem] md:text-body md:leading-[1.875rem]';
 ---
 
-<Layout title={p.name} description={p.summary} active="work" image={p.heroImage} imageAlt={p.heroAlt}>
+<Layout title={p.name} description={description} active="work" image={p.heroImage} imageAlt={p.heroAlt} schema={schema}>
   <article>
     <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
       <p class="text-small text-body md:text-body">{project.id} — {kindLabel[p.kind]}</p>

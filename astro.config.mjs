@@ -7,8 +7,26 @@ import keystatic from '@keystatic/astro';
 import cloudflare from '@astrojs/cloudflare';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const site = 'https://www.babatundetaiwo.com';
+
+// Last-modified dates for the sitemap, read from the content files: posts
+// (Updated, else Published) and the Now page. Search engines use them to
+// decide what to recrawl.
+/** @param {string} file */
+const frontmatter = (file) => readFileSync(file, 'utf8').split('---')[1] ?? '';
+/** @param {string} fm @param {string} name */
+const field = (fm, name) => fm.match(new RegExp(`^${name}:\\s*['"]?([0-9-]+)`, 'm'))?.[1];
+/** @type {Map<string, string>} */
+const lastmod = new Map();
+for (const name of readdirSync('src/content/posts')) {
+  const fm = frontmatter(`src/content/posts/${name}`);
+  const date = field(fm, 'updated') ?? field(fm, 'date');
+  if (date) lastmod.set(`/writing/${name.replace(/\.mdoc$/, '')}`, date);
+}
+const nowUpdated = field(frontmatter('src/content/now/index.mdoc'), 'updated');
+if (nowUpdated) lastmod.set('/now', nowUpdated);
 
 // `astro dev` runs on Node: Keystatic needs it to save local files and to
 // create its GitHub app (in workerd it can do neither). Builds, previews and
@@ -28,6 +46,10 @@ export default defineConfig({
     keystatic(),
     sitemap({
       filter: (page) => !page.includes('/keystatic') && !page.includes('/api/'),
+      serialize: (item) => {
+        const date = lastmod.get(new URL(item.url).pathname);
+        return date ? { ...item, lastmod: new Date(date).toISOString() } : item;
+      },
     }),
   ],
   adapter: isDev ? node({ mode: 'standalone' }) : cloudflare(),

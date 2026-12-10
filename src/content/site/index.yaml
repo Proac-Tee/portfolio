@@ -52,3 +52,10 @@ contactHeadline: Got a system that should cost less?
 contactPageHeading: Say hello
 contactPageIntro: >-
   Hiring, a project, or a system that costs too much to run. Tell me about it.
+jobTitle: Software engineer
+education:
+  - University of Essex
+  - Bells University of Technology
+worksFor:
+  - name: Coniungo Labs
+    url: https://coniungolabs.com
