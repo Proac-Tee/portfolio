@@ -1,12 +1,23 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ManSection from '../../components/ManSection.astro';
-import { getProjects, kindLabel } from '../../lib/content';
+import { getProjects, getSite, kindLabel } from '../../lib/content';
+import { breadcrumbs, collectionPage } from '../../lib/seo';
 
 const projects = await getProjects();
+const site = await getSite();
+const schema = [
+  collectionPage('Work', '/work', projects.map((p) => ({ name: p.data.name, path: `/work/${p.id}` })), Astro.site),
+  breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }], Astro.site),
+];
 ---
 
-<Layout title="Work" description="Products, a library and two pieces of hardware. Each one has a write-up." active="work">
+<Layout
+  title="Work"
+  description={`Things ${site.fullName} has built: ${projects.map((p) => p.data.name).join(', ')}. Each one has a write-up.`}
+  active="work"
+  schema={schema}
+>
   <ManSection name="NAME" id="name" class="!pt-16 md:!pt-24">
     <p class="text-small text-body md:text-body">work — things I’ve built</p>
     <h1 class="pt-5 text-[1.625rem] font-medium leading-9 tracking-[-0.02em] text-ink md:pt-7 md:text-statement">

@@ -1,0 +1,10 @@
+# The old site's addresses, so links and search results keep working.
+/project/4  /work/emg-signal-processor  301
+/project/6  /work/16bags  301
+/project/7  /work/anomaly-detection  301
+/project/8  /work/pdf2qa  301
+/project  /work  301
+/project/*  /work  301
+/blog  /writing  301
+/blog/*  /writing  301
+/resume  /about  301

@@ -62,10 +62,13 @@ When you add your domain, attach `babatundetaiwo.com` and `www.babatundetaiwo.co
 ## Search engines
 
 - Every page has a title, a description, one canonical URL (no trailing slash) and a social card. The default card is `public/og.png`, designed in Paper ("Social card – default"). A post with a cover image uses the cover instead.
-- Structured data (schema.org) in `src/lib/seo.ts`: you as a Person on every page, the site on home, a ProfilePage on About, and a BlogPosting with breadcrumbs on each post.
-- `/sitemap-index.xml`, `/robots.txt` and `/rss.xml` are built with the site. Drafts never reach them.
-- When you change a published post, set its *Updated* date in Keystatic. Search engines read it.
-- The `workers.dev` address answers with `noindex`, so only the real domain gets indexed. Nothing to undo when you add the domain.
+- Structured data (schema.org) in `src/lib/seo.ts`: you as a Person on every page, plus WebSite (home), ProfilePage (About), Blog (Writing), CollectionPage (Work), CreativeWorkSeries (Go), a CreativeWork per project and a BlogPosting per post, with breadcrumbs.
+- What Google reads about you that isn't on the page (job title, education, companies) is in Keystatic → Site settings, at the bottom.
+- `/sitemap-index.xml` dates posts (Updated, else Published) and `/now`. `/robots.txt` and `/rss.xml` are built with the site. Drafts never reach any of them.
+- When you change a published post, set its *Updated* date in Keystatic.
+- The old site's addresses (`/project/…`, `/blog`, `/resume`) redirect to the new pages (`public/_redirects`).
+- The `workers.dev` address and the editor (`/keystatic`) answer with `noindex`.
+- After the domain is live: add the site in Google Search Console and Bing Webmaster Tools, and submit `https://www.babatundetaiwo.com/sitemap-index.xml`.
 
 ## Edit from anywhere (GitHub mode)
 

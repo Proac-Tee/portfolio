@@ -110,6 +110,22 @@ export default config({
           multiline: true,
           defaultValue: 'Hiring, a project, or a system that costs too much to run. Tell me about it.',
         }),
+        jobTitle: fields.text({
+          label: 'Job title (for search engines)',
+          description: 'Not shown on the page. Google reads it, with the two lists below, to know who you are.',
+          defaultValue: 'Software engineer',
+        }),
+        education: fields.array(fields.text({ label: 'School or university' }), {
+          label: 'Education (for search engines)',
+          itemLabel: (e) => e.value,
+        }),
+        worksFor: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Company' }),
+            url: fields.url({ label: 'Website' }),
+          }),
+          { label: 'Companies you work for now (for search engines)', itemLabel: (o) => o.fields.name.value },
+        ),
       },
     }),
   },
